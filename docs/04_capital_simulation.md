@@ -99,7 +99,7 @@ The bronze layer will contain events and prices not interpretation.
 
 2. Benchmark Initial Purchase Event
 
-As we want a benchmark this is a single historical event. **benchmark_initial_purchase_bronze**
+As we want a benchmark this is a single historical event. **benchmark_initial_purchase**
 
 | Field | 	Meaning |
 | ------- | --------- |
@@ -122,7 +122,7 @@ Silver will turn raw facts into structured state.
 
 **benchmark_ledger_silver**
 derived from:
- - **benchmark_initial_purchase_bronze**
+ - **benchmark_initial_purchase**
  - daily benchmark prices (raw market prices data)
 Contains:
  - Capital value per date
@@ -135,7 +135,7 @@ Why Silver:
 
 4. Portfolio Holdings
 
-**portfolio_holdings_snapshot_silver**
+**portfolio_holdings_snapshot**
 derived from:
  - previous holdings
  - market prices
@@ -152,7 +152,7 @@ Gold is where human and model intent lives.
 
 5. Allocation Decision Log
 
-**allocation_decision_log_gold**(key table)
+**allocation_decision_log**(key table)
 Contains:
  - risk_level
  - eligibilty decision
@@ -165,7 +165,7 @@ Why Gold:
 
 6. Portfolio Ledger (Capital Evolution)
 
-**portfolio_ledger_gold**:
+**portfolio_ledger**:
 Contains:
  - Capital before and after rebalance
  - cash allocation
@@ -177,10 +177,10 @@ Why Gold:
 
 7. Performance Comparsion
 
-**performance_comparsion_gold**
+**performance_comparsion**
 Derived from:
- - **portolio_ledger_gold**
- - **benchmark_ledger_silver**
+ - **portolio_ledger**
+ - **benchmark_ledger*
 Why Gold:
  - This is the decision-grade evaulation
  - Used by humans to judge the system
