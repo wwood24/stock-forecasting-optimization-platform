@@ -78,9 +78,123 @@ This will represent the set it and foreget it investor.
 | volatility_to_date | Rolling (optional Q1)|
 | max_drawdown | to  date Optional |
 
+# Bronze Silver Gold Mappings
+
+- Bronze tables will store facts as they happended
+- Silver tables organaizes facts
+- Gold tables represents decisions and evaulations.
 
 
+## Bronze - Raw Immutable Fact
+The bronze layer will contain events and prices not interpretation.
 
+1. Raw Market Prices (Assets and Benchmarks)
+    - Asset prices
+    - Benchmark ETF Prices
 
+- They belong in the bronze layer because they are external facts that will never be correct but only appended to.
+- The update candence:
+ - daily ingestion
+ - partioned by date
+
+2. Benchmark Initial Purchase Event
+
+As we want a benchmark this is a single historical event. **benchmark_initial_purchase_bronze**
+
+| Field | 	Meaning |
+| ------- | --------- |
+| benchmark_name |	S&P 500 / CDN Bank ETF |
+| purchase_date | 	Start date |
+| initial_capital |	Fixed |
+| price_at_purchase |	Market price |
+| shares_held |	Calculated once |
+
+Why Bronze:
+- this fact that occured once
+- must never change
+- avoids re-buying benchmarks.
+
+## Silver - Organized, Derived State
+
+Silver will turn raw facts into structured state.
+
+3. Benchmark Capital over Time
+
+**benchmark_ledger_silver**
+derived from:
+ - **benchmark_initial_purchase_bronze**
+ - daily benchmark prices (raw market prices data)
+Contains:
+ - Capital value per date
+ - cumulative returns
+ - Drawdowns (Optional Q1)
+Why Silver:
+ - this is derived from the upstream bronze data
+ - reculated
+ - no decision made at this point if logic changes we can rebuild safely
+
+4. Portfolio Holdings
+
+**portfolio_holdings_snapshot_silver**
+derived from:
+ - previous holdings
+ - market prices
+ - rebalance decisions
+Why Silver:
+ - it represents state of things not intent
+ - it is deterministic given decisions + prices.
+
+This represents the systems current position of holdings.
+
+## Gold - Decisions, Judgement, Evaluation
+
+Gold is where human and model intent lives.
+
+5. Allocation Decision Log
+
+**allocation_decision_log_gold**(key table)
+Contains:
+ - risk_level
+ - eligibilty decision
+ - rationale
+ - confidence
+Why Gold:
+ - Contains decision records
+ - not derivable from data alone
+ - central to trust & auditability
+
+6. Portfolio Ledger (Capital Evolution)
+
+**portfolio_ledger_gold**:
+Contains:
+ - Capital before and after rebalance
+ - cash allocation
+ - risk level
+Why Gold:
+ - it is the **authoritive capital story**
+ - represents outcomes of decisions
+ - used directly by **Streamlit** and **Reporting**
+
+7. Performance Comparsion
+
+**performance_comparsion_gold**
+Derived from:
+ - **portolio_ledger_gold**
+ - **benchmark_ledger_silver**
+Why Gold:
+ - This is the decision-grade evaulation
+ - Used by humans to judge the system
+
+## Summary of Tables
+
+| Table | layer | Mutable? | Purpose |
+| ----- | ----- | ------ | ------ |
+| raw prices | Bronze | append only | Ground Truth |
+| benchmark initial purchase | Bronze | Immutable | Benchmark invariant |
+| benchmark ledger | Silver | Rebuidable | Benchmark evolution | 
+| portfolio holdings snap shot | Silver | Rebuildable | current State |
+| allocation decision log | Gold | append-only | trust and audit |
+| portfolio ledger | Gold | append-only | Capital evolution | 
+| performance comparision | Gold | Rebuildable | Evaluation | 
  
  
