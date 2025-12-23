@@ -193,7 +193,7 @@ Why Gold:
 | benchmark initial purchase | Bronze | Immutable | Benchmark invariant |
 | benchmark ledger | Silver | Rebuidable | Benchmark evolution | 
 | portfolio holdings snap shot | Silver | Rebuildable | current State |
-| allocation decision log | Gold | append-only | trust and audit |
+| allocation decision_log | Gold | append-only | trust and audit |
 | portfolio ledger | Gold | append-only | Capital evolution | 
 | performance comparision | Gold | Rebuildable | Evaluation | 
  
