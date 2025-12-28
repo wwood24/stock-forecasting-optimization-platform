@@ -1,26 +1,59 @@
 sectors:
- - Technology
- - Fiancials
- - Energy
- - Healthcare
+  - Technology
+  - Fiancials
+  - Energy
+  - Healthcare
 
 tickers:
- - RIVN
- - NVDA
- - PRL.TO
- - BB
- - NXE
- - JPM
- - WCP.TO
- - JNJ
- - PFE
+  - RIVN
+  - NVDA
+  - PRL.TO
+  - BB
+  - NXE
+  - JPM
+  - WCP.TO
+  - JNJ
+  - PFE
 
 sector_caps:
- Technology: 0.5
- Fiancials: 0.3
- Energy: 0.10
- Healthcare: 0.10
+  aggressive:
+    Technology: 0.60
+    Fiancials: 0.25
+    Energy: 0.10
+    Healthcare: 0.05
+  balance:
+    Technology: 0.45
+    Fiancials: 0.25
+    Energy: 0.15
+    Healthcare: 0.15
+  conservative:
+    Technology: 0.25
+    Fiancials: 0.20
+    Energy: 0.15
+    Healthcare: 0.40
 
-max_weight_asset: 0.20
+data_requirements:
+  minimum_history_days: 730
+
+portfolio_contraints:
+  max_weight_asset: 0.20
+  minimum_assets_held: 5
+
+tickers_by_sector:
+  Technology:
+    - RIVN
+    - NVDA
+    - BB
+  Fiancials:
+    - PRL.TO
+    - JPM
+  Energy:
+    - NXE
+    - WCP.TO
+  Healthcare:
+    - JNJ
+    - PFE
+  
+
 
 
