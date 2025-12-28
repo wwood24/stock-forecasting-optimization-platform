@@ -49,7 +49,7 @@ Risk Level controls:
  - How harsh uncertainty penalty is?
  - Whertere wide intevals disquality the asset or just reduce weight?
 
-3. Stage 3 - Secor Balancing
+3. Stage 3 - Sector Balancing
 Apply caps after scoring:
 
 | Risk Level |  Sector Behavior |
@@ -77,7 +77,7 @@ To prevent thrashing:
  - especially strict for conservative mode
 
 
-## EXample Outcome
+## Example Outcome
 
 | Asset | Forecast | Uncertainty | Conservative | Aggressive |
 | ------ | ------- | ---------- | ----------- | ----------- |

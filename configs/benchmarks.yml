@@ -1,0 +1,9 @@
+etf_tickers:
+ - SPY
+ - XFN.TO
+
+purchase_date:
+
+initial_capital_split:
+ SPY: 0.70
+ XFN.TO: 0.30
