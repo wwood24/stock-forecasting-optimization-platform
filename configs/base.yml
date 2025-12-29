@@ -1,4 +1,33 @@
+run:
+  run_id: null
+  run_date: null
 risk_level:
- - conservative
- - balance
- - aggressive
+  - conservative
+  - balance
+  - aggressive
+asset_universe:
+  sectors:
+    - Technology
+    - Financial
+    - Energy
+    - Healthcare
+tickers:
+  Technology: [RIVN, NVDA, BB]
+  Financial: [PRL.TO, JPM]
+  Energy: [NXE, WCP.TO]
+  Healthcare: [JNJ, PFE]
+benchmark_tickers:
+  sp500: SPY
+  canadian_banks: XFN.TO
+portfolio:
+  risk_level: balance
+  benchmark_enabled: true
+execution:
+  environment: dev
+  dry_run: false
+data:
+  start_date: null
+  end_date: null
+logging:
+  log_level: INFO
+

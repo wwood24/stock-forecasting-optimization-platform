@@ -112,25 +112,6 @@ Answers:
 ### Allocation Config Break down
 Based on our project will we have the following key value pairs in our allocations config:
 
-#### Sectors:
-This will be a list and for this project it has 4 values:
-  - Technology
-  - Financials
-  - Energy
-  - Healthcare
-The tickers we use for this project will be companies in these sectors.
-
-#### Tickers:
-This is also a list and its the list of tickers that will be used for this project which are:
-  - RIVN
-  - NVDA
-  - PRL.TO
-  - BB
-  - NXE
-  - JPM
-  - WCP.TO
-  - JNJ
-  - PFE
 #### Sector Caps
 This will be a nested dictionary that based on the risk leve one selects of **aggressive**, **balance**, or **conservative** will have a different sector weight breakdown.
 
@@ -163,8 +144,6 @@ Here we want to have constraints on the system when it come the optimation secti
 
 This is to help ensure diversification as much as possible.
 
-#### Tickers by sector
-A nested dictionary so that we can known which ticker belongs to which sector.
 
 
 
