@@ -30,6 +30,7 @@ data:
    - end_date
 logging:
     log_level: INFO (setting the log level to be use ind code so its dynamic)
+
 ## Allocation Config
 The **allocaction.yml** will control requirements around portfolio alloctions, contraints and data requirements. It does this with the following key value pairs:
 
@@ -56,3 +57,16 @@ each of these sectors will have weight values that will control the proportion o
     - max_weight_asset: controls the max proportion any one stock can have in the portfolio
     - minimum_assets_held: controls the min number of assets that must be held between any reblance period.
 
+## Capital Config
+The **capital.yml** will control how money will behave in this project.
+
+- initial_capital: this controls the starting capital we will use for this project.
+- reblancing: this will decide when money actually moves within the system.
+- transcations: 
+    - transcation cost will be zero which allows us to change that down later if needed
+- portfolio_ledger:
+    has keys that control things we will track such as shares, market_value
+- benchmark_ledger:
+    - supports our plan to compare our portfolio to a person who just invested in two etfs and held and did nothing the whole period of our simulation.
+- simulation: 
+    mode: backtest ( allows us to use historical data and work back up to present), paper use real marke data used aftger backtesting to validate behavior, live executes real trades this mode is outside the scope of this project and will not be used.
