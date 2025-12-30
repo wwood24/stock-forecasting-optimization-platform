@@ -22,7 +22,7 @@ portfolio_ledger:
 benchmark_ledger:
   enabled: true
   initial_capital_match_portfolio: true
-  reblance: false
+  rebalance: false
 
 simulation:
   mode: backtest
