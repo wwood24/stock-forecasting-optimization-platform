@@ -44,6 +44,43 @@ Answers:
 13. Once the streamlit is full designed it will be set by user in streamlit once all the historical data is pulled and we can start the actual process of going forward in time and make forecasts and rebalancing.
 14. We will need to add some errors but since it will be a drop down menu in streamlit an invalid value would not be passed.
 
+# Bronze Schema checklist
+When building a bronze layer some key things to think about:
+Bronze schema checklist (burn this into memory)
+
+Before writing any code, ask:
+
+1. Is this raw or derived?
+2. Can this data be re-ingested safely?
+3. Am I mixing concepts unnecessarily?
+4. Am I future-proofing without over-engineering?
+5. Is this table useful without ML?
+
+# Silver Layer break down and overview
+
+## valid_prices_daily 
+
+What I want you to do next (before we proceed)
+
+As your PM-coach, here’s your next action, no coding yet:
+
+👉 Answer these five questions in your docs (1–2 lines each):
+
+1. What makes a price row “invalid”?
+  - if opening was zero
+  - if high was less than low
+  - if volume was 0
+  - adjusted_close not null
+2. Are non-trading days dropped or filtered?
+  - we will not adjust weekends and holidays by having the data filled in with zeros or the previous closing values as that can affect forecasting and as such data will only be days of trading which is monday-friday except for holidays
+3. Can the same (ticker, date) appear more than once?
+ - No
+4. Is Silver rebuilt or incrementally updated?
+ - Incrementaly added goal is new data from bronze should be added to the silver table as we don't want to rebuild every day.
+5. Is (ticker, date) your canonical key?
+ - yes
+
+
 
 
 

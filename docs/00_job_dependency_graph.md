@@ -44,10 +44,8 @@ Purpose:
 job_data_validation
     Inputs:
         - bronze.prices_daily
-        - bronze.benchmark_daily
     Ouputs:
         - silver.valid_prices_daily
-        - silver.valid_benchmark_daily
         - silver.data_quality_metrics
 ```
 
