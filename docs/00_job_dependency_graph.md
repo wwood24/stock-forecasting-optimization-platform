@@ -64,12 +64,13 @@ job_feature_engineering
         - siliver.valid_prices_daily
     Outputs:
         - silver.feature_returns
-        - silver.features_volatility
+        - silver.feature_returns_wide
 ```
 
 Purpose:
  - Compute returns
- - Rolling volatlity
+ - have returns in wide format to measure volity for the covarance of the asset buddle.
+
 
 ## Level 4 - Forecasting (Gold - Modeling)
 
