@@ -1,5 +1,5 @@
 # stock-forecasting-optimization-platform
-Given a basket of stocks to work with will forecast feture stock prices and use those to optimize portfolio. It would realocate based on this optimazation. The system will built between local development, databricks and endpoint a streamlit app. 
+Given a basket of stocks to work with will forecast feture stock prices and use those to optimize portfolio. It would realocate based on this optimazation. The system will be built between local development, databricks and endpoint a streamlit app. 
 
 ## Base Config 
 The **base.yml** will control run to run parameters for the system and will have the following key value pairs:

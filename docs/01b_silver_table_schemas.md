@@ -4,13 +4,13 @@ Outling the different silver table schemas for this project.
 
 ## valid_prices_daily
 
-This is just the clean version of bronze.prices_daily
+This is just the clean version of **bronze.prices_daily**
 - remove weekends and holidays (days exchange is closed as only forecasting and need days the stock exchange is opened)
 - ensure price columns are valid values
   - is open = 0 valid?
   - is high < low  valid ?
   - is volume = 0 a concern?
-  - can adjusted_closed by null?
+  - can adjusted_closed be null?
 - ensure date column is in date format (don't need time as our forcasting and analysis is per day values )
 - append to data
 
@@ -34,7 +34,7 @@ This is just a table indicating quality checks from the **silver.valid_prices_da
 
 | Column | Data Type | Description |
 | ------- | -------- | ----------- |
-| data_source| string | where data comes from calculated from changes made from brozne data that went into valid_prices_daily |
+| data_source| string | where data comes from calculated from changes made from bronze data that went into valid_prices_daily |
 | ingestion_run_id | string | run id for the given run/job. |
 | ticker | string | ticker  symbol |
 | start_date | datetime | start date of period |
@@ -44,7 +44,7 @@ This is just a table indicating quality checks from the **silver.valid_prices_da
 | prop_missing | float | proportion of missing |
 | nerror_rows | int | number of rows in which price columns have issues |
 
-The reason we have periods is for back pulling history data we will do that in chunkcs so it will have more data then a normal pull which would normally just be a single day for each ticker.
+The reason we have periods is for back pulling history data we will do that in chunks so it will have more data then a normal pull which would normally just be a single day for each ticker.
 
 ## feature_returns
 
@@ -77,17 +77,5 @@ This takes the table from **features_returns** and converts it into wide format 
 | returns_JNJ | float | returns over this day |
 | returns_PFE| float | returns over this day |
 
-## features_for_forcasting (might move this to gold layer)
-
-As prophet expects the data to be in this format **ds** for the date column and **y** be the feature were forecasting we will have the following table which comes from **silver.valid_prices_daily**. This will be stored as a feature store in in primary key is **ds, ticker**
-
-| column | data type | description |
-| ds | date | date of stock info |
-| ticker | string | stock ticker |
-| y | float | will either be the closed or adjusted closed price depending what is availble but will update configs with correct one once we pull the raw bronze data |
 
 
-
-
-
-todo: think about having a table for the rows that were drop for being invalid?

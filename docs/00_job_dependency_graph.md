@@ -30,7 +30,6 @@ job_stock_market_data_ingestion
         - base.yml (tickers)
     Outputs:
         - bronze.prices_daily
-        - bronze.benchmark_daily
 ```
 Here we will gather our ticker market data for the data from yahoo finance band break the data up into our prices_daily table (this will hold our main tickers) and the benchmarks_daily table which houses the market data for the two etfs we are using as a benchmark.
 
@@ -75,7 +74,7 @@ Purpose:
 ```yml
 job_prophet_forecasting
     Inputs:
-        - silver.features_*
+        - silver.gold_features_for_forcasting
         - forecasting.yml
         - environment.yml
     Outputs:
