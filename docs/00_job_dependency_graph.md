@@ -78,7 +78,7 @@ job_prophet_forecasting
         - forecasting.yml
         - environment.yml
     Outputs:
-        - gold.price_forecasts
+        - gold.forecast_prices_daily
         - mlflow.prophet_models
 ```
 Purpose:
@@ -95,7 +95,7 @@ Learning tie in:
 ```yml
 job_portfolio_optimization
     Inputs:
-        - gold.price_forecasts
+        - gold.forecast_prices_daily
         - allocation.yml
         - capital.yml
         - base.yml
@@ -116,7 +116,7 @@ Purpose:
 job_capital_ledger_upate
     Inputs:
         - gold.target_allocations
-        - gold.price_forecasts
+        - gold.forecast_prices_daily
         - capital.yml
     Outputs:
         - gold.portfolio_ledger
