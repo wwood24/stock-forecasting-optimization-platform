@@ -6,7 +6,7 @@
 
 ## Inputs to Allocation (What the Engine will see)
 
-At each reablance date, for each asset:
+At each rebalance date, for each asset:
 
 1. Expected return
   - From Prophet forecast (mean)

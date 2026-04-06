@@ -70,7 +70,7 @@ We will need 4 Dags
     - Manual trigger is allowed (for learning if required)
  - Inputs:
     - silver time series
-    - risk_leve parameter
+    - risk_level parameter
  - Steps:
     1. Airflow triggers Databricks Job
     2. Databricks Job:
