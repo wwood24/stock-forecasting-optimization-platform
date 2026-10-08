@@ -1,3 +1,4 @@
+# Superseded by docs/design-plan.md
 # Stock Forecasting Optimization Platform Overview
 
 This will be a year long project.

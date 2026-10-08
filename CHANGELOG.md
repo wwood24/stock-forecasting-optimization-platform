@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+This log does not use [Semantic Versioning](https://semver.org/) releases: the project deploys to `prod` on every merge to `main` (see `.github/workflows/deploy.yml` in `docs/design-plan.md` §14), so there is no release-cut step to key entries off. Instead, each entry corresponds to one merged Jira story / PR, in the order it shipped.
+
+## How to add an entry
+
+When a PR for a story merges to `main`:
+
+1. Add a new `##` heading above the most recent one: `## YYYY-MM-DD — <JIRA-KEY> <story-id> <short title>` (e.g. `## 2026-10-08 — SFP-12 E4-S1 Yahoo adapter`), matching the branch/PR naming in `CLAUDE.md`.
+2. Under it, use whichever of these subsections apply (omit the rest):
+   - `### Added` — new tables, jobs, entry points, config keys, app pages
+   - `### Changed` — behavior, schema, or config changes to existing things
+   - `### Fixed` — bug fixes
+   - `### Removed` — deleted tables, jobs, config, or code
+3. Keep entries short and factual (what shipped, not why — the "why" lives in the PR/Jira story). Link the story ID; don't restate its acceptance criteria.
+4. Leave `[Unreleased]` at the top empty unless you're tracking work merged to a branch but not yet on `main`.
+
+## [Unreleased]
+
+<!-- Entries land above this line as stories merge. Newest at the top. -->

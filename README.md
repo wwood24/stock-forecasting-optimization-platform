@@ -1,72 +1,45 @@
-# stock-forecasting-optimization-platform
-Given a basket of stocks to work with will forecast feture stock prices and use those to optimize portfolio. It would realocate based on this optimazation. The system will be built between local development, databricks and endpoint a streamlit app. 
+# Stock Forecasting & Portfolio Optimization Platform
 
-## Base Config 
-The **base.yml** will control run to run parameters for the system and will have the following key value pairs:
+A year-long learning project to build an end-to-end ML engineering system on **Databricks Free Edition**.
 
-- run (stuff that take null values but will be filled in at run time by airflow and jobs):
-    run_id
-    run_date
-- risk_level (the list of risk levels the system can take on):
-    - conservative
-    - balance
-    - aggressive
-- asset_universe:
-    - The sectors our stocks will come from (Technology, Financial, Energy and Healthcare)
-- tickers:
-    - by sector the list of tickers our sytem will be using
-    - RIVN, NVDA, BB, PRL.TO, JPM, NXE, WCP.TO, JNJ, PFE
-- benchmark_tickers
-    - sp500: SPY
-    - canadian_banks: XFN.TO
-portfolio:
-    - risk_level: balance (the current risk level set by system)
-    - benchmark_enabled: true (boolean)
-execution:
-    - environmet: dev (dev or prod)
-    - dry_run: false (true or false so we can test without write things to ledgers)
-data:
-    - start_date
-   - end_date
-logging:
-    log_level: INFO (setting the log level to be use ind code so its dynamic)
+Daily prices for 8 stocks and 2 benchmark ETFs (SPY, XFN.TO) flow through bronze → silver → gold Delta tables in Unity Catalog. [Agno](https://github.com/agno-agi/agno) toolkits collect daily company news, and an Agno agent scores it into point-in-time sentiment features. Prophet, a Prophet + sentiment challenger, and simple baselines feed a mean–variance optimizer that runs for three risk levels (`conservative`, `balanced`, `aggressive`). A whole-share paper-trading ledger is compared against buy-and-hold benchmarks, and results are served in a Streamlit Databricks App.
 
-## Allocation Config
-The **allocaction.yml** will control requirements around portfolio alloctions, contraints and data requirements. It does this with the following key value pairs:
+Everything is written in a local IDE and deployed only through **Databricks Declarative Automation Bundles (DABs)** and **GitHub Actions** — there is no Airflow or other external scheduler; orchestration is Databricks Lakeflow Jobs.
 
-- sector_caps (uses the risk_level values as keys to control the sector allocation break down)
-    - aggressive:
-        - Technology
-        - Financial
-        - Energy
-        - Healthcare
-    - balance:
-        - Technology
-        - Financial
-        - Energy
-        - Healthcare
-    - conservative:
-        - Technology
-        - Financial
-        - Energy
-        - Healthcare
-each of these sectors will have weight values that will control the proportion of portfolio can go into that sector based on the risk level user wants.
+The goal is learning (ML engineering, Databricks, agentic AI), not alpha generation.
 
-- data_requirement controls the min history of days of values each ticker must have.
-- portfolio_contraints:
-    - max_weight_asset: controls the max proportion any one stock can have in the portfolio
-    - minimum_assets_held: controls the min number of assets that must be held between any reblance period.
+## Project status
 
-## Capital Config
-The **capital.yml** will control how money will behave in this project.
+This project is in **Q1 — Foundations** (see `docs/build-plan.md`). Nothing is deployed yet:
 
-- initial_capital: this controls the starting capital we will use for this project.
-- reblancing: this will decide when money actually moves within the system.
-- transcations: 
-    - transcation cost will be zero which allows us to change that down later if needed
-- portfolio_ledger:
-    has keys that control things we will track such as shares, market_value
-- benchmark_ledger:
-    - supports our plan to compare our portfolio to a person who just invested in two etfs and held and did nothing the whole period of our simulation.
-- simulation: 
-    mode: backtest ( allows us to use historical data and work back up to present), paper use real marke data used aftger backtesting to validate behavior, live executes real trades this mode is outside the scope of this project and will not be used.
+- Design is consolidated in [`docs/design-plan.md`](docs/design-plan.md); older numbered docs under `docs/` are pre-consolidation drafts awaiting archival (build-plan epic **E0**).
+- `configs/` holds early draft YAML that predates the current config contract (design-plan §7) and still references Airflow-era concepts (e.g. `execution_date`); it will be reconciled under epic **E3**.
+- No `src/`, bundle (`databricks.yml`/`resources/`), or CI/CD exists yet — that scaffolding is epics **E1** and **E2**.
+
+Track real-time progress in Jira; `docs/build-plan.md` is the backlog (epics, stories, acceptance criteria) and is not duplicated here.
+
+## Documentation map
+
+| Doc | Purpose |
+|---|---|
+| [`CLAUDE.md`](CLAUDE.md) | Hard rules, repo conventions, coding standards, and common commands for anyone (human or AI) working in this repo |
+| [`docs/design-plan.md`](docs/design-plan.md) | Architecture, table schemas, job graphs, config contract, and decisions — **the source of truth** |
+| [`docs/build-plan.md`](docs/build-plan.md) | Epics, user stories, tasks, and acceptance criteria; one story = one branch = one PR |
+| [`CHANGELOG.md`](CHANGELOG.md) | One entry per merged story/PR, in the order it shipped to `prod` |
+| [`docs/decisions/`](docs/decisions/) | ADRs for individual decisions not fully covered by the design plan |
+| [`docs/archive/`](docs/archive/) | Superseded docs (old Airflow-based design) — not a reference for current behavior |
+
+## Stack
+
+- Python, managed with [uv](https://docs.astral.sh/uv/)
+- Databricks Free Edition: serverless Lakeflow Jobs, Unity Catalog, MLflow, Databricks Apps
+- pandas, numpy, scipy, prophet, yfinance, pandas_market_calendars, pydantic, mlflow, agno
+- Testing: pytest (unit) + Databricks Connect (integration)
+- Lint/format: ruff
+- CI/CD: GitHub Actions with the Databricks CLI
+
+See `CLAUDE.md` for the full stack, repository map, and the day-to-day commands once the scaffold lands.
+
+## License
+
+[MIT](LICENSE)

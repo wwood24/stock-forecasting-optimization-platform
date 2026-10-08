@@ -1,5 +1,5 @@
-
-# High level system flow
+# Superseded by docs/design-plan.md
+##  High level system flow
 
 The main idea here is that each box is restartable, auditable job that has a clear contract with some yaml config files.
 

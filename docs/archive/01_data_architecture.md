@@ -1,4 +1,4 @@
-
+# Superseded by docs/design-plan.md
 # Bronze Layer
 
 - raw_prices
