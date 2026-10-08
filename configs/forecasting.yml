@@ -1,0 +1,14 @@
+prophet_settings:
+ growth:
+ changepoint_prior_scale:
+ changepoint_range:
+ n_changepoints:
+ seasonality_mode:
+ seasonality_prior_scale:
+ 
+
+
+seasonality_assumption: additive
+
+
+minimum_data_days: 730

@@ -1,0 +1,33 @@
+runtime_parameters:
+  run_id:
+    description: Unique identified for this run
+    type: string
+    required: true
+  execution_date:
+    description: Logical date of the run (Airflow execution date)
+    type: date
+    required: true
+  simulation_mode:
+    description: Type of execution
+    allowed_values: [backtest, paper]
+    required: true
+  risk_level:
+    description: Portfolit risk preference
+    allowed_values: [conservative, balance, aggressive]
+    required: true
+  rebalance_date:
+    description: Date on which rebalance occurs
+    type: date
+    required: false
+  data_window:
+    start_date:
+      type: date
+      required: true
+    end_date:
+      type: date
+      required: true
+  dry_run:
+    description: If true, no ledger writes
+    type: boolean
+    default: false
+    

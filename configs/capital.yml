@@ -1,0 +1,32 @@
+initial_capital: 100000
+
+rebalancing:
+  rebalance_days: 30
+  rebalance_on_first_run: true
+
+transaction:
+  transaction_cost: 0
+  allow_fractional_shares: true
+
+cash_management:
+  allow_cash: true
+  minimum_cash_ratio: 0.0
+  max_cash_ratio: 1.0
+
+portfolio_ledger:
+  track_shares: true
+  track_market_value: true
+  track_unrealized_pnl: true
+  track_realized_pnl: false
+
+benchmark_ledger:
+  enabled: true
+  initial_capital_match_portfolio: true
+  rebalance: false
+
+simulation:
+  mode: backtest
+  allow_negative_balance: false
+
+
+
