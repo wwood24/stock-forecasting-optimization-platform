@@ -1,3 +1,4 @@
+# "Superseded by docs/design-plan.md"
 
 # Silver Layer Schemas
 Outling the different silver table schemas for this project.

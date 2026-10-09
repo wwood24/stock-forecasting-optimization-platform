@@ -1,3 +1,4 @@
+# "Superseded by docs/design-plan.md"
 # Modeling 
 Here we will be using Prophet to forecast stock prices.
 

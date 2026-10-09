@@ -1,8 +1,10 @@
-# Bronze Layer Schema
+# "Superseded by docs/design-plan.md"
+
+## Bronze Layer Schema
 Even though our system will have benchmark tickers and the main portfolio tickers they will all sit in one bronze table with a binary column the can be use for down stream filtering
 
-# Bronze - price daily
-Here we will outline the schema layout for the **bronze.price_daily** table that will be in the bronze schema.
+## Bronze - price daily
+Here we will outline the schema layout for the **bronze.prices_daily** table that will be in the bronze schema.
 
 | Column | Data Type | Description |
 | ------- | -------- | ----------- |

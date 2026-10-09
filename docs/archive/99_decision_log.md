@@ -1,4 +1,4 @@
-
+# "Superseded by docs/design-plan.md"
 
 2025-12-22:
  - Choose to exclude transaction costs
