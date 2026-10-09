@@ -465,7 +465,7 @@ The design has three stages. Each stage is a separate task so it can fail, retry
 - The prompt lives in `agents/prompts/sentiment_<version>.md`; `prompt_version` and `model_name` are stored on every row.
 - Each article is scored once per prompt version. A new prompt version re-scores articles and is compared against the old one before it's adopted.
 
-**3. Aggregation (`build_sentiment_features`).** Builds `silver.sentiment_daily` (§8.2.1) using the point-in-time session mapping (C8).
+**3. Aggregation (`build_sentiment_features`).** Builds `silver.sentiment_daily` (§8.2.1) usingAirflow the point-in-time session mapping (C8).
 
 **How sentiment enters forecasting:**
 - `prophet_sentiment` adds `sentiment_3d` and `article_count` as Prophet extra regressors.

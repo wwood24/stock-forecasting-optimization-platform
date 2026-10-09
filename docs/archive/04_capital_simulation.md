@@ -1,3 +1,5 @@
+# "Superseded by docs/design-plan.md"
+
 # Capital Simulation
 
 - We will start with $100,000 to invest

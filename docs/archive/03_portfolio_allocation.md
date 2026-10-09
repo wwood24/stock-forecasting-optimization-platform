@@ -1,3 +1,5 @@
+# "Superseded by docs/design-plan.md"
+
 # Portfolio Allocation
 
 - Forecasts will inform decisions

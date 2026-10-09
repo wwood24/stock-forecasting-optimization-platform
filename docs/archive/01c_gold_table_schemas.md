@@ -1,3 +1,5 @@
+# "Superseded by docs/design-plan.md"
+
 # Gold Layer Schemas
 Outling the different gold table schemas for this project.
 

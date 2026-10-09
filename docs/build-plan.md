@@ -84,9 +84,9 @@ E13-S1 to S4 start as soon as E4 is done, because sentiment can't be backfilled.
 ### E0-S1 Archive superseded docs — TODO
 As the project owner, I want a single authoritative design so that I stop working from contradictory docs.
 
-- [ ] Create `docs/` and `docs/archive/`; move the five original `00_*`, `01_*`, `02_*` docs into `archive/`
-- [ ] Add `docs/design-plan.md`, `docs/build-plan.md`, and root `CLAUDE.md`
-- [ ] Add a one-line "Superseded by docs/design-plan.md" header to each archived file
+- [x] Create `docs/` and `docs/archive/`; move the five original `00_*`, `01_*`, `02_*` docs into `archive/`
+- [x] Add `docs/design-plan.md`, `docs/build-plan.md`, and root `CLAUDE.md`
+- [x] Add a one-line "Superseded by docs/design-plan.md" header to each archived file
 
 **AC**
 - No file outside `docs/archive/` mentions Airflow or a DAG.
