@@ -19,4 +19,10 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## 2026-10-09 SFP-2-E0-S1 archived old docs
+
+### Removed 
+Removed all old documents have been been replaced by hte design-plan and build-plan files and moved them to archive
+
 <!-- Entries land above this line as stories merge. Newest at the top. -->
+
