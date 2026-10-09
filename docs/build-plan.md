@@ -133,7 +133,7 @@ As a developer, I want to confirm how I can isolate dev from prod so that the en
 ### E1-S3 Network and library spike (R1, R2) — TODO
 As a developer, I want to know whether serverless can call Yahoo and run Prophet so that I don't build on a wrong assumption.
 
-- [ ] In a serverless notebook: `%pip install yfinance prophet`; fetch 1 month of `SPY`; fit Prophet on it
+- [ ] In a serverless notebook: `%pip install yfinance prophet agno`; fetch 1 month of `SPY`; fit Prophet on it; build agent to get ticker news.
 - [ ] Note the serverless environment version and Python version
 - [ ] If Yahoo is blocked: prototype the fallback (yfinance runs locally via Databricks Connect, writes to `stock_dev`); update R1
 - [ ] If Prophet fails: record it and pick the fallback model (R2)
@@ -147,23 +147,25 @@ As a developer, I want a clean repo layout so that code, config, and bundle reso
 
 - [ ] Create the GitHub repo; clone it locally
 - [ ] Run `databricks bundle init default-python` in a scratch folder to study the template, then build the §6 layout by hand
-- [ ] Set up `pyproject.toml` with uv, package `stockopt` under `src/`, dev dependencies (`pytest`, `ruff`), and an optional `connect` group (`databricks-connect` pinned to serverless)
+- [ ] Set up `pyproject.toml` with conda, package `stockopt` under `src/`, dev dependencies (`pytest`, `ruff`), and an optional `connect` group (`databricks-connect` pinned to serverless)
+- [ ] Set up the two conda envs one for daily work and one for databricks-connect work.
 - [ ] Add `.gitignore` (`.databricks/`, `.venv/`, `dist/`), `README.md`, and empty `tests/unit`, `tests/integration`
 - [ ] Add a trivial `stockopt.__version__` and one passing unit test
 
 **AC**
-- `uv sync && uv run pytest` passes.
-- `uv build --wheel` produces `dist/stockopt-*.whl`.
+- `conda activate env pytest` passes.
+- `python -m build --wheel` produces `dist/stockopt-*.whl`.
 
 ### E1-S5 Databricks Connect and VS Code — TODO
 As a developer, I want to run Spark code from my IDE against serverless so that I can iterate without uploading notebooks.
 
+- [ ] setup the conda env for databricks connect
 - [ ] Install the Databricks VS Code extension; connect it to profile `dev`
 - [ ] Configure Databricks Connect for serverless (`serverless_compute_id = auto` in the profile)
 - [ ] Write `tests/integration/test_connect.py`: create a SparkSession and run `spark.sql("select 1")`
 
 **AC**
-- `uv run --group connect pytest -m integration` passes from the IDE.
+- `conda run -n evn_name --group connect pytest -m integration` passes from the IDE.
 
 ### E1-S6 Agno and LLM access spike (R8) — TODO
 As a developer, I want to confirm that an LLM-backed Agno agent runs inside a serverless job so that the sentiment design (§10.1) is viable.
