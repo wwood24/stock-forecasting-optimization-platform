@@ -95,7 +95,7 @@ As the project owner, I want a single authoritative design so that I stop workin
 ### E0-S2 Record decisions — TODO
 As the project owner, I want each key decision recorded with its reasoning so that future-me knows why.
 
-- [ ] Create `docs/decisions/0000-template.md` (Context / Decision / Consequences)
+- [x] Create `docs/decisions/0000-template.md` (Context / Decision / Consequences)
 - [ ] Write ADRs for D1–D10 (§17.1)
 - [ ] Resolve open items O1–O11 (§17.2); update the design plan and config defaults
 
