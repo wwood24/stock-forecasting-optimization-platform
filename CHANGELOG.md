@@ -19,6 +19,14 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-2-E0-S2 Record Decisions
+
+### Added 
+
+- Created adr-d1 file on decision to remove airflow and using Lakeflow jobs with Declartive Automation Bundles through Databricks Environment.
+
+## [Released]
+
 ## 2026-10-09 SFP-2-E0-S1 archived old docs
 
 ### Removed 
