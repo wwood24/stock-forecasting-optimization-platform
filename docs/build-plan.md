@@ -81,7 +81,7 @@ E13-S1 to S4 start as soon as E4 is done, because sentiment can't be backfilled.
 **Goal:** one consistent, Airflow-free source of truth.
 **Learning focus:** writing design docs and ADRs.
 
-### E0-S1 Archive superseded docs — TODO
+### E0-S1 Archive superseded docs — Done
 As the project owner, I want a single authoritative design so that I stop working from contradictory docs.
 
 - [x] Create `docs/` and `docs/archive/`; move the five original `00_*`, `01_*`, `02_*` docs into `archive/`
@@ -92,7 +92,7 @@ As the project owner, I want a single authoritative design so that I stop workin
 - No file outside `docs/archive/` mentions Airflow or a DAG.
 - Every table name in the design plan appears in the §8.5 mapping or is new.
 
-### E0-S2 Record decisions — TODO
+### E0-S2 Record decisions — Done
 As the project owner, I want each key decision recorded with its reasoning so that future-me knows why.
 
 - [x] Create `docs/decisions/0000-template.md` (Context / Decision / Consequences)
@@ -110,7 +110,7 @@ As the project owner, I want each key decision recorded with its reasoning so th
 **Goal:** develop locally and run code against Databricks Free Edition. Retire the two biggest platform risks early.
 **Learning focus:** Unity Catalog, Databricks CLI, Databricks Connect, serverless.
 
-### E1-S1 Workspace and CLI auth — TODO
+### E1-S1 Workspace and CLI auth — Done
 As a developer, I want my CLI authenticated to my workspace so that I can deploy and run from my laptop.
 
 - [x] Sign up for and open the Free Edition workspace; note the host URL
@@ -120,12 +120,12 @@ As a developer, I want my CLI authenticated to my workspace so that I can deploy
 **AC**
 - `databricks current-user me -p dev` returns your user.
 
-### E1-S2 Catalogs and schemas spike — TODO
+### E1-S2 Catalogs and schemas spike — Done
 As a developer, I want to confirm how I can isolate dev from prod so that the environment design (§5) holds.
 
-- [ ] Try `CREATE CATALOG stock_dev` and `stock_prod` in the SQL editor
-- [ ] If that's not allowed, implement the fallback (single catalog + schema prefix); update §5 and the ADR for D2
-- [ ] Record the results in `docs/decisions/`
+- [x] Try `CREATE CATALOG stock_dev` and `stock_prod` in the SQL editor
+- [x] If that's not allowed, implement the fallback (single catalog + schema prefix); update §5 and the ADR for D2
+- [x] Record the results in `docs/decisions/`
 
 **AC**
 - Two isolated namespaces exist for dev and prod, and the decision is documented.
