@@ -113,9 +113,9 @@ As the project owner, I want each key decision recorded with its reasoning so th
 ### E1-S1 Workspace and CLI auth — TODO
 As a developer, I want my CLI authenticated to my workspace so that I can deploy and run from my laptop.
 
-- [ ] Sign up for and open the Free Edition workspace; note the host URL
-- [ ] Install the Databricks CLI; run `databricks auth login --host <url>` to create profile `dev`
-- [ ] Run `databricks current-user me` to verify
+- [x] Sign up for and open the Free Edition workspace; note the host URL
+- [x] Install the Databricks CLI; run `databricks auth login --host <url>` to create profile `dev`
+- [x] Run `databricks current-user me` to verify
 
 **AC**
 - `databricks current-user me -p dev` returns your user.

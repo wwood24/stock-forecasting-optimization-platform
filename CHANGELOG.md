@@ -19,13 +19,27 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
-## SFP-2-E0-S2 Record Decisions
+## [Released]
+
+## 2026-10-23 SFP-5-E1-S1 Workspace and CLI Auth
+
+- Created access token into databricks
+- ensured cli of databricks works and connects to databricks using new token
+
+## 2026-10-23 SFP-2-E0-S2 Record Decisions
 
 ### Added 
 
 - Created adr-d1 file on decision to remove airflow and using Lakeflow jobs with Declartive Automation Bundles through Databricks Environment.
-
-## [Released]
+- Created adr-d2
+- created adr-d3
+- created adr-d4
+- created adr-d5
+- created adr-d6
+- created adr-d7
+- created adr-d8
+- created adr-d9
+- created adr-d10
 
 ## 2026-10-09 SFP-2-E0-S1 archived old docs
 
