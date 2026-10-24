@@ -1,5 +1,3 @@
-A standard ADR  contains the following headings
-
 # D3: One Bronze table for stocks and benchmarks 
 
 

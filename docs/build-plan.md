@@ -97,7 +97,7 @@ As the project owner, I want each key decision recorded with its reasoning so th
 
 - [x] Create `docs/decisions/0000-template.md` (Context / Decision / Consequences)
 - [ ] Write ADRs for D1–D10 (§17.1)
-- [ ] Resolve open items O1–O11 (§17.2); update the design plan and config defaults
+- [x] Resolve open items O1–O11 (§17.2); update the design plan and config defaults
 
 **AC**
 - 10 ADRs exist.
