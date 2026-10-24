@@ -21,6 +21,12 @@ When a PR for a story merges to `main`:
 
 ## [Released]
 
+## 2026-10-23 SFP-6-E1-S2 Catalogs and Schema Spike
+
+### Added
+
+- created stock_dev and stock_prod catalogs within my databricks workspace so that can implement ci/cd best practices of having a dev and prod environment.
+
 ## 2026-10-23 SFP-5-E1-S1 Workspace and CLI Auth
 
 - Created access token into databricks
