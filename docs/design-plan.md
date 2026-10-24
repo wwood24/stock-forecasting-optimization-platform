@@ -574,19 +574,19 @@ Write a short ADR in `docs/decisions/` for each.
 
 ### 17.2 Open — confirm or change (defaults are in place)
 
-| ID | Question | Default |
-|---|---|---|
-| O1 | The 8 stock tickers and their sectors | Pull from your `base.yml` |
-| O2 | Rebalance day | Last NYSE trading day of the month |
-| O3 | Forecast horizon | 21 trading days |
-| O4 | Optimizer | Mean–variance with λ per risk level |
-| O5 | Benchmarks | Two separate buy-and-hold portfolios |
-| O6 | `volume <= 0` | Reject (vs warn) |
-| O7 | Initial capital and inception date | 100,000; 2023-01-31 |
-| O8 | Minimum history | 756 trading days |
-| O9 | Max drawdown | "Not allowed" — is this a constraint or just a metric? |
-| O10 | LLM for the sentiment agent | A Databricks Foundation Model endpoint if Free Edition provides one; otherwise an external provider via secret scope |
-| O11 | News sources | Yahoo Finance news + DuckDuckGo news |
+| ID | Question | Default | outcome |
+|---|---|---| ------ |
+| O1 | The 8 stock tickers and their sectors | Pull from your `base.yml` | confirmed default |
+| O2 | Rebalance day | Last NYSE trading day of the month | confirmed default | 
+| O3 | Forecast horizon | 21 trading days | confirmed default |
+| O4 | Optimizer | Mean–variance with λ per risk level | confirmed default |
+| O5 | Benchmarks | Two separate buy-and-hold portfolios | confirmed default |
+| O6 | `volume <= 0` | Reject (vs warn) | confirmed default |
+| O7 | Initial capital and inception date | 100,000; 2023-01-31 |  change to 100,000; 2025-01-02 |
+| O8 | Minimum history | 756 trading days | confirmed default |
+| O9 | Max drawdown | "Not allowed" — is this a constraint or just a metric? | confirmed default |
+| O10 | LLM for the sentiment agent | A Databricks Foundation Model endpoint if Free Edition provides one; otherwise an external provider via secret scope | confirmed default |
+| O11 | News sources | Yahoo Finance news + DuckDuckGo news | confirmed default |
 
 ## 18. Risks
 

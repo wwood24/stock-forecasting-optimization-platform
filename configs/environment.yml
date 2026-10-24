@@ -4,7 +4,7 @@ runtime_parameters:
     type: string
     required: true
   execution_date:
-    description: Logical date of the run (Airflow execution date)
+    description: Logical date of the run (databricks job execution date)
     type: date
     required: true
   simulation_mode:

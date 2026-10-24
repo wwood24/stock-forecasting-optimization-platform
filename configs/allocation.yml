@@ -16,7 +16,7 @@ sector_caps:
     Healthcare: 0.40
 
 data_requirements:
-  minimum_history_days: 730
+  minimum_history_days: 756
 
 portfolio_contraints:
   max_weight_asset: 0.20
