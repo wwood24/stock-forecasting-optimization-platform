@@ -130,7 +130,7 @@ As a developer, I want to confirm how I can isolate dev from prod so that the en
 **AC**
 - Two isolated namespaces exist for dev and prod, and the decision is documented.
 
-### E1-S3 Network and library spike (R1, R2) — Inprogress
+### E1-S3 Network and library spike (R1, R2) — Done
 As a developer, I want to know whether serverless can call Yahoo and run Prophet so that I don't build on a wrong assumption.
 
 - [x] In a serverless notebook: `%pip install yfinance prophet agno`; fetch 1 month of `SPY`; fit Prophet on it; build agent to get ticker news.
