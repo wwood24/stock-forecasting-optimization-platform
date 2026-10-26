@@ -75,7 +75,7 @@ flowchart LR
   cd --> DBX
   yahoo[Yahoo Finance via yfinance] --> jobs
   news[News via Agno toolkits] --> jobs
-  jobs <--> llm[LLM endpoint for Agno sentiment agent]
+  jobs <--> llm[LLM endpoint: Agno agent or ai_query fallback]
 ```
 
 Design principles:
@@ -85,7 +85,7 @@ Design principles:
 3. **Spark at the edges, pure Python in the core.** The data is tiny (about 10 tickers × daily rows). Reads and writes use Spark and Delta. Transformation, forecasting, optimization, and ledger logic are pure pandas or NumPy functions so they unit-test in milliseconds without a cluster.
 4. **Fail fast at the Silver gate.** If validation fails, nothing downstream runs.
 5. **Consumers read only `serving`.** The app never touches Bronze or Silver or runs model logic.
-6. **Agents produce data, not decisions.** Agno agents gather and score news. Their outputs follow pydantic schemas, are validated, are versioned by prompt and model, and are stored like any other data. Deterministic code makes every forecast, allocation, and trade.
+6. **Agents produce data, not decisions.** News is gathered by Agno toolkits and scored by an agent — an Agno `Agent` by default, or Databricks `ai_query` as a fallback (R9). Their outputs follow pydantic schemas, are validated, are versioned by prompt and model, and are stored like any other data. Deterministic code makes every forecast, allocation, and trade.
 7. **LLMs never touch prices.** OHLCV comes from the deterministic yfinance adapter. An LLM in that path would add cost, run-to-run variation, and hallucination risk to the table everything else depends on.
 
 ## 5. Environments and deployment
@@ -453,13 +453,13 @@ Watch-only signals (logged, not acted on): 21-day volatility above 2× its one-y
 - Registered model: `<catalog>.gold.prophet_<ticker>`. The latest successful version gets alias `champion`.
 - `gold.forecasts.model_version` links each forecast to the version that produced it.
 
-### 10.1 Sentiment features with Agno agents
+### 10.1 Sentiment features with an Agno agent or ai_query fallback
 
 The design has three stages. Each stage is a separate task so it can fail, retry, and be tested on its own.
 
 **1. Collection (`ingest_news`).** For each ticker, code calls Agno's Yahoo Finance news function and a news search toolkit (DuckDuckGo) **directly**, rather than letting an agent decide which tools to call. This keeps collection deterministic and testable while you learn the toolkit layer. A fully agentic "news research" mode, where the agent picks queries and sources, is a stretch story. It requires a grounding check: only URLs that actually appeared in a tool result are kept, so the agent can't invent articles.
 
-**2. Scoring (`score_sentiment`).** An Agno `Agent` scores batches of articles. Its structured output schema is a pydantic `ArticleSentiment` model with these fields: score (−1 to 1), label, relevance to the ticker (0–1), confidence, and a rationale of 25 words or fewer.
+**2. Scoring (`score_sentiment`).** An Agno `Agent` scores batches of articles. If E1-S6 finds the Agno agent can't reliably call the configured Databricks model (R9), scoring falls back to Databricks `ai_query` with a structured JSON response instead — called via the SQL Statement Execution API rather than Spark SQL, so `agents/sentiment.py` stays free of a `pyspark` import and the pure-core rule (design principle 3) still holds [ASSUMED — confirm the calling mechanism once E1-S6 resolves R9]. Either way, the structured output schema is a pydantic `ArticleSentiment` model with these fields: score (−1 to 1), label, relevance to the ticker (0–1), confidence, and a rationale of 25 words or fewer.
 
 - Temperature is 0.
 - The prompt lives in `agents/prompts/sentiment_<version>.md`; `prompt_version` and `model_name` are stored on every row.
@@ -592,14 +592,15 @@ Write a short ADR in `docs/decisions/` for each.
 
 | ID | Risk | Mitigation |
 |---|---|---|
-| R1 | Free Edition serverless can't reach Yahoo | Spike in E1; fallback is local ingestion via Databricks Connect or volume upload |
-| R2 | Prophet doesn't install on serverless | Spike in E1; fallback to statsforecast/ETS while keeping the baselines |
+| R1 | Free Edition serverless can't reach Yahoo | Resolved: reached Yahoo and pulled ticker info using the yfinance package |
+| R2 | Prophet doesn't install on serverless | Resolved: installed and ran Prophet within the Databricks environment |
 | R3 | Yahoo restates `adj_close` history after dividends, so incremental loads mix adjustment bases, and backfills carry slight look-ahead | Monthly `full_refresh` before rebalance [ASSUMED]; document the residual look-ahead as a known limitation |
 | R4 | Free Edition quotas (compute, concurrency, apps) | Small universe, concurrency ≤3, short dev windows |
 | R5 | yfinance is an unofficial API and may break or rate-limit | Thin adapter (`ingestion/yahoo.py`) so the source can be swapped; retries |
 | R6 | Scope creep over a year | Quarterly milestones in the build plan; stretch items held separately |
 | R7 | No historical news, so sentiment can't be backfilled | Start news ingestion in Q2; the challenger waits for `min_sentiment_sessions` |
 | R8 | LLM unavailable, rate-limited, or costly on Free Edition | Spike E1-S6; small batches, score only new articles, non-blocking branch |
-| R9 | LLM scores vary across runs, models, or prompts | Temperature 0, structured output, versioned prompts, labeled eval set, re-score only on a version change |
-| R10 | Look-ahead through news timestamps (or timezone bugs) | Session mapping in one tested function (C8); all times stored in UTC |
-| R11 | News source terms of use | Store headlines, snippets, and links only, for personal non-commercial use; no full-text scraping |
+| R9 | Agno `Agent` doesn't reliably call Databricks models | Spike E1-S6; if it doesn't work, fall back to Databricks `ai_query` for scoring (toolkits for collection are unaffected — they already work without an agent) |
+| R10 | LLM scores vary across runs, models, or prompts | Temperature 0, structured output, versioned prompts, labeled eval set, re-score only on a version change |
+| R11 | Look-ahead through news timestamps (or timezone bugs) | Session mapping in one tested function (C8); all times stored in UTC |
+| R12 | News source terms of use | Store headlines, snippets, and links only, for personal non-commercial use; no full-text scraping |

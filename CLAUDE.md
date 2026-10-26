@@ -4,7 +4,7 @@ Guidance for Claude (and any developer) working in this repository. Read it full
 
 ## Project in one paragraph
 
-This is a year-long learning project that builds an end-to-end stock forecasting and portfolio optimization platform on **Databricks Free Edition**. Daily prices for 8 stocks and 2 benchmark ETFs (SPY, XFN.TO) flow through bronze → silver → gold Delta tables in Unity Catalog. **Agno** toolkits collect daily company news, and an Agno agent scores it into point-in-time sentiment features. Prophet, a Prophet + sentiment challenger, and baseline forecasts feed a mean–variance optimizer that runs for three risk levels (`conservative`, `balanced`, `aggressive`). A whole-share paper-trading ledger is compared against buy-and-hold benchmarks, and results are served in a Streamlit Databricks App. Code is written in a local IDE and deployed only through **Databricks Declarative Automation Bundles** and **GitHub Actions**.
+This is a year-long learning project that builds an end-to-end stock forecasting and portfolio optimization platform on **Databricks Free Edition**. Daily prices for 8 stocks and 2 benchmark ETFs (SPY, XFN.TO) flow through bronze → silver → gold Delta tables in Unity Catalog. **Agno** toolkits collect daily company news, and an agent scores it into point-in-time sentiment features — an Agno agent by default, or Databricks `ai_query` as a fallback if the Agno agent can't reliably call the configured model (R9). Prophet, a Prophet + sentiment challenger, and baseline forecasts feed a mean–variance optimizer that runs for three risk levels (`conservative`, `balanced`, `aggressive`). A whole-share paper-trading ledger is compared against buy-and-hold benchmarks, and results are served in a Streamlit Databricks App. Code is written in a local IDE and deployed only through **Databricks Declarative Automation Bundles** and **GitHub Actions**.
 
 The goal is learning, so when helping, explain *why* briefly and prefer idiomatic Databricks patterns over shortcuts.
 
@@ -27,7 +27,7 @@ The goal is learning, so when helping, explain *why* briefly and prefer idiomati
 8. **Trading-day correctness:** never forward-fill or zero-fill non-trading days. Use `calendars.py` for sessions (`XNYS`, `XTSE`). Never use `freq="D"` future dates for forecasts.
 9. **Config changes go through PR** like code. Validate them with `load_config()` and tests.
 10. **Notebooks are for exploration only.** Jobs never call notebooks. Move anything reusable into `src/stockopt/`.
-11. **Agents produce data, not decisions.** Agno agents only collect and score news. Their output must use a pydantic schema, be validated, and be stored with `model_name` and `prompt_version`. Forecasts, allocations, and trades are deterministic code.
+11. **Agents produce data, not decisions.** News collection always uses Agno toolkits. Scoring uses an Agno `Agent`, or Databricks `ai_query` as a fallback if the Agno agent can't reliably call the configured model (R9). Either way, output must use a pydantic schema, be validated, and be stored with `model_name` and `prompt_version`. Forecasts, allocations, and trades are deterministic code.
 12. **No LLM in the price path.** Prices come only from the yfinance adapter in `ingestion/yahoo.py`.
 13. **Prompts are versioned files** in `src/stockopt/agents/prompts/`. Never edit a prompt in place: create a new version, run the eval (E13-S4), then switch `sentiment.yml`.
 14. **News timing goes through `effective_session_date()`.** Store timestamps in UTC; never assign news to a session by calendar date alone.
@@ -36,7 +36,7 @@ The goal is learning, so when helping, explain *why* briefly and prefer idiomati
 
 - Python (pinned to match the serverless environment; see `pyproject.toml`), managed with **uv**
 - Databricks Free Edition: serverless jobs, Unity Catalog, MLflow, Databricks Apps
-- Libraries: pandas, numpy, scipy, prophet, yfinance, pandas_market_calendars, pydantic, mlflow, agno (plus its news toolkit dependencies)
+- Libraries: pandas, numpy, scipy, prophet, yfinance, pandas_market_calendars, pydantic, mlflow, agno (plus its news toolkit dependencies). Sentiment scoring may fall back to Databricks `ai_query` (no extra library — built into SQL/PySpark) if the Agno agent path doesn't work reliably (R9).
 - LLM: Databricks Foundation Model endpoint or external provider (see `config/sentiment.yml` and the ADR); keys live only in a Databricks secret scope
 - Testing: pytest (unit), Databricks Connect (integration)
 - Lint/format: ruff
@@ -53,7 +53,7 @@ src/stockopt/
   tables.py           table refs, schemas, read/append/merge helpers
   calendars.py        exchange sessions and rebalance-day helpers
   ingestion/          yahoo.py (prices, deterministic) + news.py (Agno toolkits)
-  agents/             Agno agents, output schemas, prompts/, eval.py
+  agents/             Agno agent or ai_query scorer (R9), output schemas, prompts/, eval.py
   quality/ features/ forecasting/ optimization/ ledger/ evaluation/
   entrypoints.py      one function per job task (wheel entry points)
 app/                  Streamlit Databricks App (reads serving.* only)
@@ -189,7 +189,7 @@ def get_billing_summary(self, customer_id: str) -> str:
 ## Testing expectations
 
 - Every pure function gets unit tests, including edge cases: empty input, a single ticker, holidays, mixed XNYS/XTSE dates.
-- Unit tests must not need network, Spark, Databricks, or an LLM. Mock yfinance, the news toolkits, and the Agno model (use fixed structured outputs).
+- Unit tests must not need network, Spark, Databricks, or an LLM. Mock yfinance, the news toolkits, and the sentiment scorer — the Agno model or the `ai_query` call (use fixed structured outputs either way).
 - Prompt or model changes require running the agent eval (`agents/eval.py`) and logging the results to MLflow.
 - Integration tests write only to `stock_dev` and clean up temporary tables.
 - A story is done only when it meets the Definition of Done in `docs/build-plan.md`.
