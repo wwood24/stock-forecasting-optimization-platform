@@ -130,13 +130,13 @@ As a developer, I want to confirm how I can isolate dev from prod so that the en
 **AC**
 - Two isolated namespaces exist for dev and prod, and the decision is documented.
 
-### E1-S3 Network and library spike (R1, R2) — TODO
+### E1-S3 Network and library spike (R1, R2) — Inprogress
 As a developer, I want to know whether serverless can call Yahoo and run Prophet so that I don't build on a wrong assumption.
 
-- [ ] In a serverless notebook: `%pip install yfinance prophet agno`; fetch 1 month of `SPY`; fit Prophet on it; build agent to get ticker news.
-- [ ] Note the serverless environment version and Python version
-- [ ] If Yahoo is blocked: prototype the fallback (yfinance runs locally via Databricks Connect, writes to `stock_dev`); update R1
-- [ ] If Prophet fails: record it and pick the fallback model (R2)
+- [x] In a serverless notebook: `%pip install yfinance prophet agno`; fetch 1 month of `SPY`; fit Prophet on it; build agent to get ticker news.
+- [x] Note the serverless environment version and Python version
+- [x] If Yahoo is blocked: prototype the fallback (yfinance runs locally via Databricks Connect, writes to `stock_dev`); update R1
+- [x] If Prophet fails: record it and pick the fallback model (R2)
 
 **AC**
 - A written finding exists for both risks, with the chosen path.
@@ -145,7 +145,7 @@ As a developer, I want to know whether serverless can call Yahoo and run Prophet
 ### E1-S4 Repository scaffold — TODO
 As a developer, I want a clean repo layout so that code, config, and bundle resources have obvious homes.
 
-- [ ] Create the GitHub repo; clone it locally
+- [x] Create the GitHub repo; clone it locally
 - [ ] Run `databricks bundle init default-python` in a scratch folder to study the template, then build the §6 layout by hand
 - [ ] Set up `pyproject.toml` with conda, package `stockopt` under `src/`, dev dependencies (`pytest`, `ruff`), and an optional `connect` group (`databricks-connect` pinned to serverless)
 - [ ] Set up the two conda envs one for daily work and one for databricks-connect work.
@@ -167,18 +167,20 @@ As a developer, I want to run Spark code from my IDE against serverless so that 
 **AC**
 - `conda run -n evn_name --group connect pytest -m integration` passes from the IDE.
 
-### E1-S6 Agno and LLM access spike (R8) — TODO
+### E1-S6 Agno and LLM access spike (R8, R9) — TODO
 As a developer, I want to confirm that an LLM-backed Agno agent runs inside a serverless job so that the sentiment design (§10.1) is viable.
 
 - [ ] Check the workspace Serving page for Foundation Model API endpoints; if one exists, call it from a notebook
 - [ ] If none exists: create a secret scope, store an external provider key, and call it from serverless
 - [ ] Install `agno` plus the news toolkit dependencies (check the current package names in the Agno docs); for one ticker, fetch news with the Yahoo Finance toolkit and score it with an agent using a pydantic output schema
 - [ ] Run the same code as a one-task job, not just a notebook
+- [ ] Go/no-go for R9: if the Agno agent can't reliably call the configured Databricks model after a few retries, prototype the same scoring with Databricks `ai_query` and a structured `responseFormat` instead, validated against the same `ArticleSentiment` schema
 - [ ] Check MLflow tracing of the agent run (autolog if supported, otherwise manual spans)
 - [ ] Record the LLM choice, quotas, and approximate cost per day in an ADR (O10)
 
 **AC**
-- A serverless job run returns a validated `ArticleSentiment` object.
+- A serverless job run returns a validated `ArticleSentiment` object, via the Agno agent or, if R9 triggers, via `ai_query`.
+- Which path was used, and why, is recorded in R9's mitigation and in the O10 ADR.
 - The LLM choice and limits are documented.
 
 ---
@@ -608,10 +610,10 @@ As a user, I want to compare strategies with benchmarks and inspect allocations 
 
 ---
 
-## E13 — News and sentiment with Agno agents · Q2–Q3
+## E13 — News and sentiment, scored by an Agno agent or ai_query (R9) · Q2–Q3
 
 **Goal:** daily, point-in-time sentiment features from news, tested as a forecasting challenger (§10.1, §8.2.1).
-**Learning focus:** Agno toolkits and agents, structured outputs, prompt versioning, LLM evaluation and tracing (AI Engineering).
+**Learning focus:** Agno toolkits, agent or ai_query scoring, structured outputs, prompt versioning, LLM evaluation and tracing (AI Engineering).
 
 ### E13-S1 News collection with Agno toolkits — TODO · Q2
 As a modeler, I want recent news per ticker collected daily so that sentiment history starts accumulating.
@@ -625,17 +627,17 @@ As a modeler, I want recent news per ticker collected daily so that sentiment hi
 - After a daily run, each universe ticker has its news rows (or a logged "no news").
 - Re-running doesn't create duplicate `article_id`s in Silver (dedupe happens downstream).
 
-### E13-S2 Sentiment agent with structured output — TODO · Q2
+### E13-S2 Sentiment agent with structured output (R9) — TODO · Q2
 As a modeler, I want each article scored consistently so that the scores can become features.
 
 - [ ] `agents/schemas.py`: pydantic `ArticleSentiment` (score, label, relevance, confidence, rationale)
 - [ ] `agents/prompts/sentiment_v1.md`: the scoring rubric (what counts as positive or negative *for this ticker*, how to rate relevance)
-- [ ] `agents/sentiment.py`: Agno `Agent` with the configured model, temperature 0, and the output schema; batch scoring with retry; invalid outputs are logged and skipped
+- [ ] `agents/sentiment.py`: scorer per the E1-S6 finding (R9) — either an Agno `Agent` with the configured model, temperature 0, and the output schema, or a Databricks `ai_query` call with a structured `responseFormat`; batch scoring with retry; invalid outputs are logged and skipped
 - [ ] `score_sentiment` entry point: score only articles not yet scored for the current `prompt_version`; MERGE into `silver.news_sentiment`
-- [ ] Unit tests with a mocked model returning fixed outputs, including one invalid output
+- [ ] Unit tests with a mocked model/endpoint returning fixed outputs, including one invalid output
 
 **AC**
-- Every stored row passes schema validation and carries `model_name` and `prompt_version`.
+- Every stored row passes schema validation and carries `model_name` and `prompt_version`, regardless of which scorer path was used.
 - Re-running the same day makes zero LLM calls.
 
 ### E13-S3 Daily sentiment features — TODO · Q2
