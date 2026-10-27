@@ -34,7 +34,7 @@ The goal is learning, so when helping, explain *why* briefly and prefer idiomati
 
 ## Stack
 
-- Python (pinned to match the serverless environment; see `pyproject.toml`), managed with **uv**
+- Python (pinned to match the serverless environment; see `pyproject.toml`). Local dev uses two **conda** envs (`stockopt`, `stockopt-connect`) with `pip install -e`; CI uses **uv** against the same `pyproject.toml` groups.
 - Databricks Free Edition: serverless jobs, Unity Catalog, MLflow, Databricks Apps
 - Libraries: pandas, numpy, scipy, prophet, yfinance, pandas_market_calendars, pydantic, mlflow, agno (plus its news toolkit dependencies). Sentiment scoring may fall back to Databricks `ai_query` (no extra library — built into SQL/PySpark) if the Agno agent path doesn't work reliably (R9).
 - LLM: Databricks Foundation Model endpoint or external provider (see `config/sentiment.yml` and the ADR); keys live only in a Databricks secret scope
@@ -102,14 +102,19 @@ The developer is learning to become a senior ML engineer. Claude's role is **tut
 ## Common commands
 
 ```bash
-# environment
-uv sync                                   # core + dev deps
-uv sync --group connect                   # add databricks-connect for integration tests
+# environment (local, conda)
+conda create -n stockopt python=<pinned-version>                 # one-time
+conda activate stockopt && pip install -e ".[dev]"                # core + dev deps
 
-# quality
-uv run ruff check . && uv run ruff format --check .
-uv run pytest tests/unit
-uv run --group connect pytest -m integration
+conda create -n stockopt-connect python=<pinned-version>          # one-time
+conda activate stockopt-connect && pip install -e ".[dev,connect]"  # add databricks-connect
+
+# quality (inside stockopt env)
+ruff check . && ruff format --check .
+pytest tests/unit
+
+# integration (inside stockopt-connect env)
+pytest -m integration
 
 # bundle (dev only from a laptop)
 databricks bundle validate -t dev
