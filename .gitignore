@@ -209,3 +209,7 @@ __marimo__/
 # VSCode
 
 .vscode/*
+
+.databricks/
+
+dist/
