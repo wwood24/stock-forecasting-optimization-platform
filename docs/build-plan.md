@@ -142,7 +142,7 @@ As a developer, I want to know whether serverless can call Yahoo and run Prophet
 - A written finding exists for both risks, with the chosen path.
 - The Python version for local development is pinned to match serverless.
 
-### E1-S4 Repository scaffold — InProgress
+### E1-S4 Repository scaffold — Done
 As a developer, I want a clean repo layout so that code, config, and bundle resources have obvious homes.
 
 - [x] Create the GitHub repo; clone it locally
@@ -150,7 +150,7 @@ As a developer, I want a clean repo layout so that code, config, and bundle reso
 - [x] Set up `pyproject.toml` with conda, package `stockopt` under `src/`, dev dependencies (`pytest`, `ruff`), and an optional `connect` group (`databricks-connect` pinned to serverless)
 - [x] Set up the two conda envs one for daily work and one for databricks-connect work.
 - [x] Add `.gitignore` (`.databricks/`, `.venv/`, `dist/`), `README.md`, and empty `tests/unit`, `tests/integration`
-- [ ] Add a trivial `stockopt.__version__` and one passing unit test
+- [x] Add a trivial `stockopt.__version__` and one passing unit test
 
 **AC**
 - `conda activate env pytest` passes.
