@@ -35,18 +35,35 @@ artifacts:
   python_artifact:
     type: whl
     build: python -m build
-# Variables for the bundle Here we just declare them but will assign them below in the dev and prod targets
+# Variables for the bundle. Here we just declare them but will assign them below in the dev and prod targets. As a result this just declares we will create a catalog and schema variables and provide a description of each of them.
 variables:
   catalog:
     description: string 
   schema:
     description: string
 
-targets: # here we define targets like dev, staging prod
+targets: # here we define targets like dev, staging, prod they define the deployment environment where ones code, jobs and pipelines reside and run in. The first value within the targets is the name a target.
   dev:
     # the default target.
     # any jobs and triggers are paused by default
-    
+    mode: development # using this mode deployed resources like python files get prefixed with [dev my_user_name]
+    default: true # sets this as default target env to deploy too.
+    workspace:
+      host: https://databricks-workspace.com
+    variables:
+      # here one defines the variables we declared above the catalog and schema
+  prod:
+    mode: production
+    workspace:
+      host: https://databricks-workspace.com
+      # one would want to explicity deplog to make sure there is only a single copy
+      root_path: /Workspace/Users/{user_id}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      # name the variables again
+    permissions:
+      - user_name: {user_id}
+        level: CAN_MANAGE
+
   
 
 ```
