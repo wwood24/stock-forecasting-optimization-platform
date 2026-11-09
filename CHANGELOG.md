@@ -19,6 +19,14 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-9-E1-S4 Repository Scaffold
+
+### Added
+
+- created the **resources** folder to hold the databricks job files we will create
+- created the **stockopt** python packag which will hold our custom python code we will create
+- created the **tests** folder to hold our unit and integration tests we will develop
+
 ## [Released]
 
 ## 2026-10-25 SFP07-E1-S3 Network and Library Spike

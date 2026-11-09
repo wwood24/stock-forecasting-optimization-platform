@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools","wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stockopt"
+version = "1.0.0a1"
+dependencies = []
+requires-python = ">=3.12"
+authors = [
+    {name="Wesley Wood", email="weswood2408@gmail.com"}
+]
+maintainers = [
+    {name='Wesley Wood', email='weswood2408@gmail.com'}
+]
+description = "An End to End ML Engineering Stock portfolio optimzation project build on DataBricks"
+readme = "README.md"
+license-files = ["LICEN[CS]E*"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3.12"
+]
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff"
+]
+connect = [
+    "databricks-connect",
+    "databricks-sdk",
+    "databricks-sql-connector",
+    "databricks-sqlalchemy"
+]
+[tool.setuptools.packages.find]
+where = ["src"]
+[project.urls]
+Repository = "https://github.com/wwood24/stock-forecasting-optimization-platform"
+Documentation = "https://github.com/wwood24/stock-forecasting-optimization-platform/blob/main/README.md"
+Changelog ="https://github.com/wwood24/stock-forecasting-optimization-platform/blob/main/CHANGELOG.md"
