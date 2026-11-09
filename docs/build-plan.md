@@ -142,15 +142,15 @@ As a developer, I want to know whether serverless can call Yahoo and run Prophet
 - A written finding exists for both risks, with the chosen path.
 - The Python version for local development is pinned to match serverless.
 
-### E1-S4 Repository scaffold — TODO
+### E1-S4 Repository scaffold — Done
 As a developer, I want a clean repo layout so that code, config, and bundle resources have obvious homes.
 
 - [x] Create the GitHub repo; clone it locally
-- [ ] Run `databricks bundle init default-python` in a scratch folder to study the template, then build the §6 layout by hand
-- [ ] Set up `pyproject.toml` with conda, package `stockopt` under `src/`, dev dependencies (`pytest`, `ruff`), and an optional `connect` group (`databricks-connect` pinned to serverless)
-- [ ] Set up the two conda envs one for daily work and one for databricks-connect work.
-- [ ] Add `.gitignore` (`.databricks/`, `.venv/`, `dist/`), `README.md`, and empty `tests/unit`, `tests/integration`
-- [ ] Add a trivial `stockopt.__version__` and one passing unit test
+- [x] Run `databricks bundle init default-python` in a scratch folder to study the template, then build the §6 layout by hand
+- [x] Set up `pyproject.toml` with conda, package `stockopt` under `src/`, dev dependencies (`pytest`, `ruff`), and an optional `connect` group (`databricks-connect` pinned to serverless)
+- [x] Set up the two conda envs one for daily work and one for databricks-connect work.
+- [x] Add `.gitignore` (`.databricks/`, `.venv/`, `dist/`), `README.md`, and empty `tests/unit`, `tests/integration`
+- [x] Add a trivial `stockopt.__version__` and one passing unit test
 
 **AC**
 - `conda activate env pytest` passes.
@@ -160,7 +160,7 @@ As a developer, I want a clean repo layout so that code, config, and bundle reso
 As a developer, I want to run Spark code from my IDE against serverless so that I can iterate without uploading notebooks.
 
 - [ ] setup the conda env for databricks connect
-- [ ] Install the Databricks VS Code extension; connect it to profile `dev`
+- [x] Install the Databricks VS Code extension; connect it to profile `dev`
 - [ ] Configure Databricks Connect for serverless (`serverless_compute_id = auto` in the profile)
 - [ ] Write `tests/integration/test_connect.py`: create a SparkSession and run `spark.sql("select 1")`
 

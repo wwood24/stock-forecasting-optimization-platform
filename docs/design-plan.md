@@ -119,7 +119,7 @@ stock-forecast-platform/
 ├── README.md
 ├── databricks.yml                 # bundle root: variables, targets, artifacts
 ├── pyproject.toml                 # setuptools manage; builds the stockopt wheel
-├── config/                        # business config (versioned, validated)
+├── configs/                        # business config (versioned, validated)
 │   ├── base.yml                   # universe: tickers, sectors, exchanges, benchmarks
 │   ├── data.yml                   # history start, min history, fetch overlap
 │   ├── forecasting.yml            # horizon, Prophet params, rot thresholds
@@ -164,7 +164,7 @@ stock-forecast-platform/
     └── deploy.yml
 ```
 
-The deployed bundle syncs `config/` to the workspace. Jobs receive `--config_dir=${workspace.file_path}/config`; locally it defaults to `./config`. Changing config therefore goes through PR and CI/CD like code.
+The deployed bundle syncs `configs/` to the workspace. Jobs receive `--config_dir=${workspace.file_path}/configs`; locally it defaults to `./configs`. Changing configs therefore goes through PR and CI/CD like code.
 
 ## 7. Configuration contract
 

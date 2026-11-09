@@ -21,6 +21,23 @@ When a PR for a story merges to `main`:
 
 ## [Released]
 
+## 2026-11-09 SFP-9-E1-S4 Repository Scaffold
+
+### Added
+
+- created the **resources** folder to hold the databricks job files we will create
+- created the **stockopt** python packag which will hold our custom python code we will create
+- created the **tests** folder to hold our unit and integration tests we will develop
+- created the **pyproject.toml** basic file.
+- created a simple test case that passes
+- **stockopt_daily_env.yml** contains the initial required conda env for daily work on this project.
+
+## 2026-10-25 SFP07-E1-S3 Network and Library Spike
+
+### Updated
+
+Within databricks environment tested yfinance, propeht and agno.  yfinance and propet were able to be installed and work correctly within the free version. Agno toolkits work correctly but the agent was inconistent with trying to use databricks models even throwing errors within additional software.  As result updated the build and design plan that if this occurs when developing the LLM part the the solution will still use Agno toolkits to get news but use datatbricks **ai_query** to call and use and LLM with a structured output.
+
 ## 2026-10-23 SFP-6-E1-S2 Catalogs and Schema Spike
 
 ### Added
