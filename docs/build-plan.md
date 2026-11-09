@@ -147,7 +147,7 @@ As a developer, I want a clean repo layout so that code, config, and bundle reso
 
 - [x] Create the GitHub repo; clone it locally
 - [x] Run `databricks bundle init default-python` in a scratch folder to study the template, then build the §6 layout by hand
-- [ ] Set up `pyproject.toml` with conda, package `stockopt` under `src/`, dev dependencies (`pytest`, `ruff`), and an optional `connect` group (`databricks-connect` pinned to serverless)
+- [x] Set up `pyproject.toml` with conda, package `stockopt` under `src/`, dev dependencies (`pytest`, `ruff`), and an optional `connect` group (`databricks-connect` pinned to serverless)
 - [ ] Set up the two conda envs one for daily work and one for databricks-connect work.
 - [x] Add `.gitignore` (`.databricks/`, `.venv/`, `dist/`), `README.md`, and empty `tests/unit`, `tests/integration`
 - [ ] Add a trivial `stockopt.__version__` and one passing unit test
