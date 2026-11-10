@@ -156,13 +156,13 @@ As a developer, I want a clean repo layout so that code, config, and bundle reso
 - `conda activate env pytest` passes.
 - `python -m build --wheel` produces `dist/stockopt-*.whl`.
 
-### E1-S5 Databricks Connect and VS Code — TODO
+### E1-S5 Databricks Connect and VS Code — InProgress
 As a developer, I want to run Spark code from my IDE against serverless so that I can iterate without uploading notebooks.
 
-- [ ] setup the conda env for databricks connect
+- [x] setup the conda env for databricks connect
 - [x] Install the Databricks VS Code extension; connect it to profile `dev`
-- [ ] Configure Databricks Connect for serverless (`serverless_compute_id = auto` in the profile)
-- [ ] Write `tests/integration/test_connect.py`: create a SparkSession and run `spark.sql("select 1")`
+- [x] Configure Databricks Connect for serverless (`serverless_compute_id = auto` in the profile)
+- [x] Write `tests/integration/test_connect.py`: create a SparkSession and run `spark.sql("select 1")`
 
 **AC**
 - `conda run -n evn_name --group connect pytest -m integration` passes from the IDE.
