@@ -19,6 +19,12 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-10-E1-S6 Agno and LLM 
+
+### Added
+- updated the pyproject.toml file so both the daily and databricks envs have agno as part of its dependencies so code can be develop using agno
+
+
 ## [Released]
 
 ## 2026-11-12 SFP-9-E1-S5 Data Bricks Connect

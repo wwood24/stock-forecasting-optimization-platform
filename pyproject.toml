@@ -4,8 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stockopt"
-version = "1.0.0a1"
-dependencies = []
+version = "1.0.0a2"
+dependencies = ["pandas>=2.3","ipykernel>=7.4",
+    "numpy","sqlalchemy","psycopg","agno",
+    "openai"
+    ]
 requires-python = ">=3.12"
 authors = [
     {name="Wesley Wood", email="weswood2408@gmail.com"}
