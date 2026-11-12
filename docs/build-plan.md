@@ -156,7 +156,7 @@ As a developer, I want a clean repo layout so that code, config, and bundle reso
 - `conda activate env pytest` passes.
 - `python -m build --wheel` produces `dist/stockopt-*.whl`.
 
-### E1-S5 Databricks Connect and VS Code — InProgress
+### E1-S5 Databricks Connect and VS Code — Done
 As a developer, I want to run Spark code from my IDE against serverless so that I can iterate without uploading notebooks.
 
 - [x] setup the conda env for databricks connect
@@ -193,7 +193,7 @@ As a developer, I want to confirm that an LLM-backed Agno agent runs inside a se
 ### E2-S1 Bundle skeleton with targets — TODO
 As a developer, I want a `databricks.yml` with dev and prod targets so that one codebase deploys to both safely.
 
-- [ ] Write `databricks.yml`: bundle name, `include: resources/*.yml`, `artifacts` (wheel built with uv), variables `catalog`, `notification_email`
+- [ ] Write `databricks.yml`: bundle name, `include: resources/*.yml`, `artifacts` (wheel built with conda), variables `catalog`, `notification_email`
 - [ ] Targets: `dev` (`mode: development`, default, catalog `stock_dev`); `prod` (`mode: production`, catalog `stock_prod`, explicit `root_path`, `run_as` you)
 - [ ] Add `resources/schemas.yml` declaring `bronze`, `silver`, `gold`, `serving` in `${var.catalog}`
 - [ ] Add a `hello_job` with one wheel task that prints the resolved catalog and schema names
