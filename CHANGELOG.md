@@ -21,6 +21,12 @@ When a PR for a story merges to `main`:
 
 ## [Released]
 
+## 2026-11-12 SFP-9-E1-S5 Data Bricks Connect
+
+### Added
+- **stockopt_db_connect_env.yml** contains the initial required conda env for working with databricks locally
+- updated **pyproject.toml** to have the **connect** optional depencency group to install the required databricks packages (databricks-connect, databricks-sdk, databricks-sqlalchemy, databricks-sql-connector)
+
 ## 2026-11-09 SFP-9-E1-S4 Repository Scaffold
 
 ### Added
