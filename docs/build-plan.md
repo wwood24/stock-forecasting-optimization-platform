@@ -167,7 +167,7 @@ As a developer, I want to run Spark code from my IDE against serverless so that 
 **AC**
 - `conda run -n evn_name --group connect pytest -m integration` passes from the IDE.
 
-### E1-S6 Agno and LLM access spike (R8, R9) — InProgress
+### E1-S6 Agno and LLM access spike (R8, R9) — Done
 As a developer, I want to confirm that an LLM-backed Agno agent runs inside a serverless job so that the sentiment design (§10.1) is viable.
 
 - [x] Check the workspace Serving page for Foundation Model API endpoints; if one exists, call it from a notebook
@@ -176,7 +176,7 @@ As a developer, I want to confirm that an LLM-backed Agno agent runs inside a se
 - [x] Run the same code as a one-task job, not just a notebook
 - [x] Go/no-go for R9: if the Agno agent can't reliably call the configured Databricks model after a few retries, prototype the same scoring with Databricks `ai_query` and a structured `responseFormat` instead, validated against the same `ArticleSentiment` schema
 - [x] Check MLflow tracing of the agent run (autolog if supported, otherwise manual spans)
-- [ ] Record the LLM choice, quotas, and approximate cost per day in an ADR (O10)
+- [x] Record the LLM choice, quotas, and approximate cost per day in an ADR (O10)
 
 **AC**
 - A serverless job run returns a validated `ArticleSentiment` object, via the Agno agent or, if R9 triggers, via `ai_query`.
