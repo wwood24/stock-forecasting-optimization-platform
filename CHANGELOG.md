@@ -19,7 +19,14 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+
 ## [Released]
+
+## 2026-11-16 SFP-10-E1-S6 Agno and LLM 
+
+### Added
+- updated the pyproject.toml file so both the daily and databricks envs have agno as part of its dependencies so code can be develop using agno
+- Created notebooks **AgnoSentimentScore** and **AgnoSentimentScorePurePython** both work but using pure python with the agent calls works as not have to worry about driver node and clusters with a pandas_udf potential errors of not having everything imported within that node.  As our functions will be pure python and numpy and pyspark is used to get data and store data as our data is small this is not an isssue for latency.
 
 ## 2026-11-12 SFP-9-E1-S5 Data Bricks Connect
 

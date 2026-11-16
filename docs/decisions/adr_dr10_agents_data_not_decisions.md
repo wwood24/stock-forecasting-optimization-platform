@@ -11,6 +11,8 @@ The sentiment agent scores news into `sentiment_score`/`sentiment_daily`, but th
 
 The win-streak check is stateless and re-evaluated fresh every rebalance: it asks "did `prophet_sentiment` beat `prophet` in each of the last 3 rebalances," not "is this ticker currently promoted." There is no hysteresis between promotion and demotion — a single losing month resets the streak to zero, even after a long run of wins.
 
+will use **system.ai.gpt-oss-120b** llm model to perform sentinement analysis.  The agno agent using DatabricksOpenAI as the the client with **use_ai_gateway** to True allows us to use an agent to perform sentimentAnalysis on pandas columns containing news article.
+
 # Consequences
 - Makes rule D10's principle ("agents produce data, not decisions") concrete and auditable: the decision log shows exactly which model was used per ticker per rebalance, so "did sentiment help this month" is answerable after the fact, not just asserted by design intent.
 - `min_eval_periods` is a config value (`sentiment.yml`), not hardcoded, so the promotion bar is tunable without a code change.
