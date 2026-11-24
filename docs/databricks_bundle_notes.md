@@ -57,7 +57,7 @@ targets: # here we define targets like dev, staging, prod they define the deploy
     workspace:
       host: https://databricks-workspace.com
       # one would want to explicity deplog to make sure there is only a single copy
-      root_path: /Workspace/Users/{user_id}/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       # name the variables again
     permissions:
