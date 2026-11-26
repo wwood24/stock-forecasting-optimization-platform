@@ -196,7 +196,7 @@ As a developer, I want a `databricks.yml` with dev and prod targets so that one 
 - [x] Write `databricks.yml`: bundle name, `include: resources/*.yml`, `artifacts` (wheel built with conda), variables `catalog`, `notification_email`
 - [x] Targets: `dev` (`mode: development`, default, catalog `stock_dev`); `prod` (`mode: production`, catalog `stock_prod`, explicit `root_path`, `run_as` you)
 - [x] Add `resources/schemas.yml` declaring `bronze`, `silver`, `gold`, `serving` in `${var.catalog}`
-- [ ] Add a `hello_job` with one wheel task that prints the resolved catalog and schema names
+- [x] Add a `hello_job` with one wheel task that prints the resolved catalog and schema names
 
 **AC**
 - `databricks bundle validate -t dev` and `-t prod` both pass.
