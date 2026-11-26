@@ -71,3 +71,8 @@ targets: # here we define targets like dev, staging, prod they define the deploy
 ## Adding resources from a resource folder
 
 When adding say jobs in a resource folder and your are specifiy the path to the notebook or script note that the path is relative to where the job file is located thus to say go up one path one would use **../relative_path** to move up one folder out of current location and then into th relative path assuming that folder is one up from the resource folder
+
+## creating jobs
+
+- after naming the job need to have an **environments** section with an **enviornment_key** section with value of default
+- when using servless compute after defining the task_key need a **environment_key** defined and can set that to default

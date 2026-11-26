@@ -193,9 +193,9 @@ As a developer, I want to confirm that an LLM-backed Agno agent runs inside a se
 ### E2-S1 Bundle skeleton with targets — TODO
 As a developer, I want a `databricks.yml` with dev and prod targets so that one codebase deploys to both safely.
 
-- [ ] Write `databricks.yml`: bundle name, `include: resources/*.yml`, `artifacts` (wheel built with conda), variables `catalog`, `notification_email`
-- [ ] Targets: `dev` (`mode: development`, default, catalog `stock_dev`); `prod` (`mode: production`, catalog `stock_prod`, explicit `root_path`, `run_as` you)
-- [ ] Add `resources/schemas.yml` declaring `bronze`, `silver`, `gold`, `serving` in `${var.catalog}`
+- [x] Write `databricks.yml`: bundle name, `include: resources/*.yml`, `artifacts` (wheel built with conda), variables `catalog`, `notification_email`
+- [x] Targets: `dev` (`mode: development`, default, catalog `stock_dev`); `prod` (`mode: production`, catalog `stock_prod`, explicit `root_path`, `run_as` you)
+- [x] Add `resources/schemas.yml` declaring `bronze`, `silver`, `gold`, `serving` in `${var.catalog}`
 - [ ] Add a `hello_job` with one wheel task that prints the resolved catalog and schema names
 
 **AC**

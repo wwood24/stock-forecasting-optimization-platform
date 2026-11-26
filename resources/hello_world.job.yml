@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    hello-world-job:
+      name: hello-world
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+        
+      tasks:
+        - task_key: dab-hello-world
+          environment_key: default
+          python_wheel_task:
+            entry_point: dab-hello-world-job
+            package_name: stockopt
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--bronze_schema"
+              - "${resources.schemas.bronze_schema.name}"
+              - "--silver_schema"
+              - "${resources.schemas.silver_schema.name}"
+              - "--gold_schema"
+              - "${resources.schemas.gold_schema.name}"
+              - "--serving_schema"
+              - "${resources.schemas.serving_schema.name}"

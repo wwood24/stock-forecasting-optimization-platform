@@ -37,6 +37,10 @@ connect = [
 ]
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.scripts]
+dab-hello-world-job = "stockopt.scripts.hello_world_job:hello_world"
+
 [project.urls]
 Repository = "https://github.com/wwood24/stock-forecasting-optimization-platform"
 Documentation = "https://github.com/wwood24/stock-forecasting-optimization-platform/blob/main/README.md"
