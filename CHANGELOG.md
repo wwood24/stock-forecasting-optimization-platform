@@ -22,6 +22,13 @@ When a PR for a story merges to `main`:
 
 ## [Released]
 
+## 2026-12-06 SFP-12-E2-S1 Bundle skeleton with targets
+
+### Added
+- created the **databricks.yml**
+- created the **schemas.yml** in the resource folder to define the schemas for our catalog 
+- created the toy hello world job that runs a a script from our strockopt package.
+
 ## 2026-11-16 SFP-10-E1-S6 Agno and LLM 
 
 ### Added
