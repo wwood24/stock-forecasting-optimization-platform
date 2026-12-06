@@ -1,0 +1,23 @@
+resources:
+  schemas:
+    bronze_schema:
+      name: bronze
+      catalog_name: ${var.catalog}
+      comment: schema to hold our raw data
+    silver_schema:
+      name: silver
+      catalog_name: ${var.catalog}
+      comment: schema to hold our transform clean data
+    gold_schema:
+      name: gold
+      catalog_name: ${var.catalog}
+      comment: schema to hold are aggregate model and dashboard ready data
+    serving_schema:
+      name: serving
+      catalog_name: ${var.catalog}
+      comment: schema to hold metrics and other tables ready for dashboard and app.
+      
+    
+
+
+

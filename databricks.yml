@@ -5,15 +5,36 @@
 bundle:
   name: stock-forecasting-optimization-platform
 
+include:
+ - resources/*.yml
+
+artifacts:
+  python_artifact:
+    type: whl
+    build: python3 -m build
+
+variables:
+  catalog:
+    description: catalog to store our sotck forecasting artifacts which will be tables and models.
+  notification_email:
+    description: email address to send alerts.
+
+
+
 targets:
   dev:
     mode: development
     default: true
     workspace:
       host: https://dbc-f07dd43f-5294.cloud.databricks.com
-
-  ## Optionally, there could be 'staging' or 'prod' targets here.
-  #
-  # prod:
-  #   workspace:
-  #     host: https://dbc-f07dd43f-5294.cloud.databricks.com
+    variables:
+      catalog: stock_dev
+      notification_email: weswood2408@gmail.com
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-f07dd43f-5294.cloud.databricks.com
+      root_path: "/Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}"
+    variables:
+      catalog: stock_prod
+      notification_email: weswood2408@gmail.com
