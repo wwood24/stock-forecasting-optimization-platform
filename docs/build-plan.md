@@ -190,7 +190,7 @@ As a developer, I want to confirm that an LLM-backed Agno agent runs inside a se
 **Goal:** every change reaches Databricks through a bundle, and `prod` is deployed only by GitHub Actions.
 **Learning focus:** Databricks Declarative Automation Bundles, GitHub Actions, secrets, environments.
 
-### E2-S1 Bundle skeleton with targets — TODO
+### E2-S1 Bundle skeleton with targets — Done
 As a developer, I want a `databricks.yml` with dev and prod targets so that one codebase deploys to both safely.
 
 - [x] Write `databricks.yml`: bundle name, `include: resources/*.yml`, `artifacts` (wheel built with conda), variables `catalog`, `notification_email`
@@ -203,7 +203,7 @@ As a developer, I want a `databricks.yml` with dev and prod targets so that one 
 - `databricks bundle deploy -t dev && databricks bundle run hello_job -t dev` succeeds, and the job shows the `[dev <you>]` prefix.
 - Schemas exist in `stock_dev`.
 
-### E2-S2 Entry point and parameter pattern — TODO
+### E2-S2 Entry point and parameter pattern — Under Construction
 As a developer, I want a standard way for tasks to receive parameters so that every job task looks the same.
 
 - [ ] `entrypoints.py`: a shared `parse_args()` for `--as_of_date`, `--mode`, `--config_dir`, `--catalog`, and `--schema_*`, returning a typed `RunContext`

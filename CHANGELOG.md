@@ -19,6 +19,7 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-13-E2-S2 Entry Point and Paramater Pattern
 
 ## [Released]
 
