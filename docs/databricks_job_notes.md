@@ -22,7 +22,26 @@ If a job parameter and a task parameter share a key, the job paramter takes prec
 
 Thus for example the **python_wheel_task** of my *hello-world* job has task level params with static values thus the only way to udpate them is to update them in the task def and then redeploy the job.
 
+if one defines job level parameters one can use the dynamic values {{job.parameters.key_name}} to pass that value into a parameter at the task level to be used.  This helps to allow task level paramets not to be static and only be changed by a redeply
+
 ## Job-level Parameters
 
 These are key-value pairs defined once on the job itself each with its own defaults.
+These can be passed down into task level paramaters by using {{job.parameters.key_name}} as the value of the task parameter one wants to use. 
 
+To change the default values on the UI when one can click the drop down beside run now at top right and choose **run now with different settings and then one can change the default values
+
+
+## Run Job from terminal
+
+to run the job with default paramas one would do the following:
+
+```bash
+databricks bundle run job_name -t dev 
+```
+
+to run the same job but overwrite params at run time do the following:
+
+```bash
+databricks bundle run job_name -t dev --params key=value
+```
