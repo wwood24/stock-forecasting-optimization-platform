@@ -45,3 +45,31 @@ to run the same job but overwrite params at run time do the following:
 ```bash
 databricks bundle run job_name -t dev --params key=value
 ```
+
+## Databrticks python wheel job
+
+Here is a template for a job that has job level parameters and task level parameters which reference the job level for a python wheel job
+
+```yaml
+resources:
+    jobs:
+        job_resource_name:
+            name: a_name_for_job
+            environments:
+                - environment_key: name_env
+                  spec:
+                    environment_verersion: "4" # get this from databricks UI for serverless info if using serverless
+                    dependencies:
+                        - ../dist/*.whl # if requiring to install a custom package that this job depends on
+            parameters:
+              - name: name_of_parameter
+                default: value
+            tasks:
+              - task_key: task_key_name
+                environment_key: name_env # needs to match the same name at the job level
+                python_wheel_task: # the type of task this is could also be notebook_task
+                    entry_point: name # given in pyproject.toml [project.scripts section]
+                    package_name: name_of_custom_package
+                    parameters:
+                      - "name_of_paramater":
+                      - "{{job.parameter.name_paramater}}" # assigns value unless overwritten at run time.
