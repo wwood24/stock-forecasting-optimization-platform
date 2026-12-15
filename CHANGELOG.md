@@ -19,7 +19,10 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
-## SFP-13-E2-S2 Entry Point and Paramater Pattern
+
+## [Released]
+
+## 2026-12-15 SFP-13-E2-S2 Entry Point and Paramater Pattern
 
 ### Added
 
@@ -28,12 +31,15 @@ When a PR for a story merges to `main`:
    - created the *create_args* function which has a **args** paramater set to none just so we can do pytest with these entrypiont functions.
    - created the *parse_args* function which returns the *RunContext* object when called.  This is the main function and the main entry point for this file to be used 
 
+### Updated
 
-   ### Test
+- updated the **hello_world.job.yml** so that there is the main job level paramaters and then the task parameters reference those using the *{{job.parameters.name}}* dynamic naming convention to reference those which allows u s to have defualt values and overwrite key values at run time if we need to.
 
-   - created unit test and an intergration test testing both *create_args* and *parse_args* to ensure the arugments pass testing and the return object from parse_args is RunContext object
 
-## [Released]
+
+### Test
+
+- created unit test and an intergration test testing both *create_args* and *parse_args* to ensure the arugments pass testing and the return object from parse_args is RunContext object
 
 ## 2026-12-06 SFP-12-E2-S1 Bundle skeleton with targets
 

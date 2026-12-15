@@ -203,7 +203,7 @@ As a developer, I want a `databricks.yml` with dev and prod targets so that one 
 - `databricks bundle deploy -t dev && databricks bundle run hello_job -t dev` succeeds, and the job shows the `[dev <you>]` prefix.
 - Schemas exist in `stock_dev`.
 
-### E2-S2 Entry point and parameter pattern — Under Construction
+### E2-S2 Entry point and parameter pattern — Done
 As a developer, I want a standard way for tasks to receive parameters so that every job task looks the same.
 
 - [x] `entrypoints.py`: a shared `parse_args()` for `--as_of_date`, `--mode`, `--config_dir`, `--catalog`, and `--schema_*`, returning a typed `RunContext`
