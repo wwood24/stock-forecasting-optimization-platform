@@ -208,7 +208,7 @@ As a developer, I want a standard way for tasks to receive parameters so that ev
 
 - [x] `entrypoints.py`: a shared `parse_args()` for `--as_of_date`, `--mode`, `--config_dir`, `--catalog`, and `--schema_*`, returning a typed `RunContext`
 - [x] Register entry points in `pyproject.toml` `[project.scripts]`
-- [ ] Job-level parameters in `hello_job`: `as_of_date` default `{{job.start_time.iso_date}}`, `config_dir` = `${workspace.file_path}/config`
+- [x] Job-level parameters in `hello_job`: `as_of_date` default `{{job.start_time.iso_date}}`, `config_dir` = `${workspace.file_path}/config`
 - [x] Unit test for `parse_args`
 
 **AC**
