@@ -21,6 +21,18 @@ When a PR for a story merges to `main`:
 
 ## SFP-13-E2-S2 Entry Point and Paramater Pattern
 
+### Added
+
+- created the **entrypoint.py** file it contains the following:
+   - *RunContext* data class which has **as_of_date, mode, config_dir, catalog, schema_bronze, schema_silver, schema_gold, and schema_serving** as attributes.
+   - created the *create_args* function which has a **args** paramater set to none just so we can do pytest with these entrypiont functions.
+   - created the *parse_args* function which returns the *RunContext* object when called.  This is the main function and the main entry point for this file to be used 
+
+
+   ### Test
+
+   - created unit test and an intergration test testing both *create_args* and *parse_args* to ensure the arugments pass testing and the return object from parse_args is RunContext object
+
 ## [Released]
 
 ## 2026-12-06 SFP-12-E2-S1 Bundle skeleton with targets
