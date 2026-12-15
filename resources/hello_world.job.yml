@@ -8,6 +8,24 @@ resources:
             environment_version: "4"
             dependencies:
               - ../dist/*.whl
+      parameters:
+        - name: as_of_date
+          default: "{{job.start_time.iso_date}}"
+        - name: mode
+          default: incremental
+        - name: config_dir
+          default: "${workspace.file_path}/config"
+        - name: catalog
+          default: "${var.catalog}"
+        - name: schema_bronze
+          default: "${resources.schemas.bronze_schema.name}"
+        - name: schema_silver
+          default: "${resources.schemas.silver_schema.name}"
+        - name: schema_gold
+          default: "${resources.schemas.gold_schema.name}"
+        - name: schema_serving
+          default: "${resources.schemas.serving_schema.name}"
+
         
       tasks:
         - task_key: dab-hello-world
@@ -16,13 +34,34 @@ resources:
             entry_point: dab-hello-world-job
             package_name: stockopt
             parameters:
+              - "--as_of_date"
+              - "{{job.parameters.as_of_date}}"
+              - "--mode"
+              - "{{job.parameters.mode}}"
+              - "--config_dir"
+              - "{{job.parameters.config_dir}}"
               - "--catalog"
-              - "${var.catalog}"
-              - "--bronze_schema"
-              - "${resources.schemas.bronze_schema.name}"
-              - "--silver_schema"
-              - "${resources.schemas.silver_schema.name}"
-              - "--gold_schema"
-              - "${resources.schemas.gold_schema.name}"
-              - "--serving_schema"
-              - "${resources.schemas.serving_schema.name}"
+              - "{{job.parameters.catalog}}"
+              - "--schema_bronze"
+              - "{{job.parameters.schema_bronze}}"
+              - "--schema_silver"
+              - "{{job.parameters.schema_silver}}"
+              - "--schema_gold"
+              - "{{job.parameters.schema_gold}}"
+              - "--schema_serving"
+              - "{{job.parameters.schema_serving}}"
+
+        - task_key: dab-hello-world-nb
+          environment_key: default
+          notebook_task:
+            notebook_path: ../notebooks/hello_world_job_nb.ipynb
+            base_parameters: 
+              as_of_date: "{{job.parameters.as_of_date}}"
+              mode: "{{job.parameters.mode}}"
+              config_dir: "{{job.parameters.config_dir}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema_bronze: "{{job.parameters.schema_bronze}}"
+              schema_silver: "{{job.parameters.schema_silver}}"
+              schema_gold: "{{job.parameters.schema_gold}}"
+              schema_serving: "{{job.parameters.schema_serving}}"
+            

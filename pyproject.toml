@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stockopt"
-version = "1.0.0a2"
+version = "1.0.0a3"
 dependencies = ["pandas>=2.3","ipykernel>=7.4",
     "numpy","sqlalchemy","psycopg","agno",
     "openai","opentelemetry-exporter-otlp","opentelemetry-exporter-otlp",
