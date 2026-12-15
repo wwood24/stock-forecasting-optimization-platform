@@ -16,13 +16,19 @@ resources:
             entry_point: dab-hello-world-job
             package_name: stockopt
             parameters:
+              - "--as_of_date"
+              - "{{job.start_time.iso_date}}"
+              - "--mode"
+              - "incremental"
+              - "--config_dir"
+              - "${workspace.file_path}/config"
               - "--catalog"
               - "${var.catalog}"
-              - "--bronze_schema"
+              - "--schema_bronze"
               - "${resources.schemas.bronze_schema.name}"
-              - "--silver_schema"
+              - "--schema_silver"
               - "${resources.schemas.silver_schema.name}"
-              - "--gold_schema"
+              - "--schema_gold"
               - "${resources.schemas.gold_schema.name}"
-              - "--serving_schema"
+              - "--schema_serving"
               - "${resources.schemas.serving_schema.name}"

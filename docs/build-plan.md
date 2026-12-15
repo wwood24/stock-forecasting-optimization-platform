@@ -206,10 +206,10 @@ As a developer, I want a `databricks.yml` with dev and prod targets so that one 
 ### E2-S2 Entry point and parameter pattern — Under Construction
 As a developer, I want a standard way for tasks to receive parameters so that every job task looks the same.
 
-- [ ] `entrypoints.py`: a shared `parse_args()` for `--as_of_date`, `--mode`, `--config_dir`, `--catalog`, and `--schema_*`, returning a typed `RunContext`
-- [ ] Register entry points in `pyproject.toml` `[project.scripts]`
+- [x] `entrypoints.py`: a shared `parse_args()` for `--as_of_date`, `--mode`, `--config_dir`, `--catalog`, and `--schema_*`, returning a typed `RunContext`
+- [x] Register entry points in `pyproject.toml` `[project.scripts]`
 - [ ] Job-level parameters in `hello_job`: `as_of_date` default `{{job.start_time.iso_date}}`, `config_dir` = `${workspace.file_path}/config`
-- [ ] Unit test for `parse_args`
+- [x] Unit test for `parse_args`
 
 **AC**
 - A manual run with an overridden `as_of_date` prints that date.
