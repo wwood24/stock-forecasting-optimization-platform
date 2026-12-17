@@ -14,6 +14,7 @@ class RunContext:
     schema_silver: str = None
     schema_gold: str = None
     schema_serving: str = None
+
     
 
 def validate_date(s:str) -> dt.date:
@@ -27,7 +28,6 @@ def validate_date(s:str) -> dt.date:
     -------
     dt.date
     """
-    
     try:
         return dt.datetime.fromisoformat(s).date()
     except ValueError:
@@ -47,7 +47,6 @@ def create_args(args=None) -> argparse.Namespace:
     -------
     argparse.Namespace
     """
-    
     parser = argparse.ArgumentParser(
             prog="StockForecastingOptimizationPlatform",
             description="Building an end to end system for a small stock universe."
@@ -81,10 +80,7 @@ def parse_args(args=None) -> RunContext:
     -------
     RunContext
     """
-    
     params = create_args(args)
     run_context = RunContext(**vars(params))
     
     return run_context
-    
-    
