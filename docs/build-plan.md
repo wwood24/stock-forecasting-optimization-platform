@@ -215,7 +215,7 @@ As a developer, I want a standard way for tasks to receive parameters so that ev
 - A manual run with an overridden `as_of_date` prints that date.
 - A default run prints the run start date.
 
-### E2-S3 CI workflow — In Progress
+### E2-S3 CI workflow — Done
 As a developer, I want every PR checked automatically so that broken code never reaches main.
 
 - [x] Add `.github/workflows/ci.yml` (§14): uv setup, ruff, unit tests, `databricks/setup-cli`, `bundle validate -t prod`
