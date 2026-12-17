@@ -1,6 +1,6 @@
-import pytest
 from databricks.connect import DatabricksSession
 from pyspark.sql import functions as F
+
 
 def test_databricks_spark_session():
     
