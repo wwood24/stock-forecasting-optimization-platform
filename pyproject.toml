@@ -45,3 +45,6 @@ dab-hello-world-job = "stockopt.scripts.hello_world_job:hello_world"
 Repository = "https://github.com/wwood24/stock-forecasting-optimization-platform"
 Documentation = "https://github.com/wwood24/stock-forecasting-optimization-platform/blob/main/README.md"
 Changelog ="https://github.com/wwood24/stock-forecasting-optimization-platform/blob/main/CHANGELOG.md"
+
+[tool.ruff]
+extend-exclude = ["notebooks"]
