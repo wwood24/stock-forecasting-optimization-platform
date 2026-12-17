@@ -8,7 +8,7 @@ from stockopt.entrypoints import RunContext, create_args, parse_args
 
 
 def test_as_of_date_param():
-    params = create_args(['--as_of_date','20261001'])
+    params = create_args(["--as_of_date","20261001"])
     assert isinstance(params.as_of_date,dt.date)
     assert params.as_of_date == dt.date(2026,10,1)
 def test_config_dir():
