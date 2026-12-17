@@ -26,10 +26,10 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://dbc-f07dd43f-5294.cloud.databricks.com
+      profile: dev
     variables:
       catalog: stock_dev
-      notification_email: weswood2408@gmail.com
+  
   prod:
     mode: production
     workspace:
@@ -37,4 +37,4 @@ targets:
       root_path: "/Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}"
     variables:
       catalog: stock_prod
-      notification_email: weswood2408@gmail.com
+     

@@ -12,10 +12,10 @@ dependencies = ["pandas>=2.3","ipykernel>=7.4",
     ]
 requires-python = ">=3.12"
 authors = [
-    {name="Wesley Wood", email="weswood2408@gmail.com"}
+    {name="Wesley Wood"}
 ]
 maintainers = [
-    {name='Wesley Wood', email='weswood2408@gmail.com'}
+    {name='Wesley Wood'}
 ]
 description = "An End to End ML Engineering Stock portfolio optimzation project build on DataBricks"
 readme = "README.md"
@@ -45,3 +45,6 @@ dab-hello-world-job = "stockopt.scripts.hello_world_job:hello_world"
 Repository = "https://github.com/wwood24/stock-forecasting-optimization-platform"
 Documentation = "https://github.com/wwood24/stock-forecasting-optimization-platform/blob/main/README.md"
 Changelog ="https://github.com/wwood24/stock-forecasting-optimization-platform/blob/main/CHANGELOG.md"
+
+[tool.ruff]
+extend-exclude = ["notebooks"]

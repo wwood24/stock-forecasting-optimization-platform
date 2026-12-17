@@ -63,21 +63,19 @@ targets: # deployment environments (dev, staging, prod...)
     mode: development # resources get prefixed e.g. [dev my_user_name], jobs/triggers paused by default
     default: true # makes this the default deploy target
     workspace:
-      host: https://databricks-workspace.com
+      host: https://databricks-workspace.com # can leave blank and use the profile
     variables:
       catalog: stock_dev
-      notification_email: someone@example.com
 
   prod:
     mode: production
     workspace:
-      host: https://databricks-workspace.com
+      host: https://databricks-workspace.com # or leave blank to pick up from DATABRICKS_HOST key
       # explicit root_path so prod always resolves to one single copy,
       # instead of depending on whichever user runs the deploy
       root_path: "/Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}"
     variables:
       catalog: stock_prod
-      notification_email: someone@example.com
     permissions:
       - user_name: "{user_id}"
         level: CAN_MANAGE
@@ -217,7 +215,7 @@ Verified by running `databricks bundle validate -t <target> --output json`
 and diffing `resources.schemas`:
 
 ```text
-dev target:   catalog_name=stock_dev   name=dev_weswood2408_bronze
+dev target:   catalog_name=stock_dev   name=dev_userid_bronze
 prod target:  catalog_name=stock_prod  name=bronze
 ```
 
@@ -231,7 +229,7 @@ A plain bundle **variable** like `catalog: stock_dev` is *not* touched by
 this — that's just a literal string I chose to type, unrelated to the
 auto-prefix mechanism.
 
-**Important — don't strip the prefix.** `dev_weswood2408_bronze` is the
+**Important — don't strip the prefix.** `dev_userid_bronze` is the
 actual, real schema that got created in Unity Catalog for the dev target.
 Plain `bronze` was never created there — so hand-stripping the prefix in
 PySpark/SQL code would point at a schema that doesn't exist in dev (and
@@ -249,3 +247,9 @@ spark.read.table(table_fqn)
 
 That line is correct in every target — `catalog` and `bronze_schema` are
 never hardcoded, so there's nothing to strip or adjust per-environment.
+
+
+## notfication_email
+as we put that as a variable and removed it from the environments for security means it needs to be added at run time when running the validate, deploy and run commands to do that do the following:
+
+use --var="notification_email=emailaddress" prior to other takes this allows one to inject that info at run time.

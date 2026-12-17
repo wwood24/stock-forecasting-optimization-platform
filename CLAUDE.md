@@ -34,7 +34,7 @@ The goal is learning, so when helping, explain *why* briefly and prefer idiomati
 
 ## Stack
 
-- Python (pinned to match the serverless environment; see `pyproject.toml`). Local dev uses two **conda** envs (`stockopt`, `stockopt-connect`) with `pip install -e`; CI uses **uv** against the same `pyproject.toml` groups.
+- Python (pinned to match the serverless environment; see `pyproject.toml`). Local dev uses two **conda** envs (`stockopt_daily`, `stockopt_db_env`) with `pip install -e`; CI uses **uv** against the same `pyproject.toml` extra 'project.optional-dependencies'.
 - Databricks Free Edition: serverless jobs, Unity Catalog, MLflow, Databricks Apps
 - Libraries: pandas, numpy, scipy, prophet, yfinance, pandas_market_calendars, pydantic, mlflow, agno (plus its news toolkit dependencies). Sentiment scoring may fall back to Databricks `ai_query` (no extra library — built into SQL/PySpark) if the Agno agent path doesn't work reliably (R9).
 - LLM: Databricks Foundation Model endpoint or external provider (see `config/sentiment.yml` and the ADR); keys live only in a Databricks secret scope

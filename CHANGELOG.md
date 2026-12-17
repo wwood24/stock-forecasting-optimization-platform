@@ -19,6 +19,7 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-14-E2-S3 CI Workflow
 
 ## [Released]
 

@@ -31,7 +31,7 @@ Track real-time progress in Jira; `docs/build-plan.md` is the backlog (epics, st
 
 ## Stack
 
-- Python, managed with [uv](https://docs.astral.sh/uv/)
+- Python, managed with [uv](https://docs.astral.sh/uv/) for CI/CD and conda envs locally
 - Databricks Free Edition: serverless Lakeflow Jobs, Unity Catalog, MLflow, Databricks Apps
 - pandas, numpy, scipy, prophet, yfinance, pandas_market_calendars, pydantic, mlflow, agno
 - Testing: pytest (unit) + Databricks Connect (integration)

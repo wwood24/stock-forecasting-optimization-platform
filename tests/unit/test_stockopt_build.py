@@ -1,6 +1,6 @@
-import pytest
-import stockopt
+from stockopt.version import __version__
+
 
 def test_stockopt_version():
-    current_version = stockopt.__version__
-    assert current_version=='1.0.0a1'
+
+    assert __version__ == "1.0.0a3"
