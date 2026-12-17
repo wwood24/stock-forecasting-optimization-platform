@@ -12,10 +12,10 @@ dependencies = ["pandas>=2.3","ipykernel>=7.4",
     ]
 requires-python = ">=3.12"
 authors = [
-    {name="Wesley Wood", email="weswood2408@gmail.com"}
+    {name="Wesley Wood"}
 ]
 maintainers = [
-    {name='Wesley Wood', email='weswood2408@gmail.com'}
+    {name='Wesley Wood'}
 ]
 description = "An End to End ML Engineering Stock portfolio optimzation project build on DataBricks"
 readme = "README.md"
