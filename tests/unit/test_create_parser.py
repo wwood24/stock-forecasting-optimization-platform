@@ -21,13 +21,13 @@ def test_config_dir():
         ]
     )
     assert isinstance(params.config_dir, Path)
- 
     
+     
 def test_catch_as_of_date_error():
     with pytest.raises(SystemExit):
         create_args(["--as_of_date", "10122026"])
         
-        
+                
 def test_args_run_context_intergration():
     run_context = parse_args(
         [
