@@ -1,0 +1,27 @@
+name: Stock Forecasting Optimization CI Workflow
+
+on:
+    pull_request:
+        branches:
+            - 'main'
+
+jobs:
+    ci_ruff_pytest_checks:
+        runs-on: ubuntu-latest # latest version of ubuntu
+        steps:
+          - name: Checkout out repository
+            uses: actions/checkout@v7
+          - name: Install uv
+            uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+          - name: Install custom package and dependencies
+            run: uv sync --extra dev  # we use the --extra to install the package in dev dependencies to add ruff and pytest
+          - name: Linting Check
+            run: uv run ruff check .
+          - name: Formatting Check
+            run: uv run ruff format --check .
+          - name: Unit Testing Pytest
+            run: uv run pytest tests/unit
+          - name: Install Databricks CLI
+            uses: databricks/setup-cli@main
+          - name: Validate Bundle
+            run: databricks bundle validate -t prod
