@@ -16,6 +16,8 @@ jobs:
             uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
           - name: Install custom package and dependencies
             run: uv sync --extra dev
+          - name: Install build package
+            run: uv pip install build   
           - name: Lint check
             run: uv run ruff check .
           - name: format check

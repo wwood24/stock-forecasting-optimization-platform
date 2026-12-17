@@ -42,7 +42,8 @@ When a PR for a story merges to `main`:
 
 ### Update
 
-Had to use the PAT and not service principal as failing to connect to databricks on the free account
+- Had to use the PAT and not service principal as failing to connect to databricks on the free account
+- had to add a uv pip install build to have the build package in the venv when running github actions as deployment failed at building the package
 
 ## 2026-12-17 SFP-14-E2-S3 CI Workflow
 
