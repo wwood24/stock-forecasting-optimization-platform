@@ -1,0 +1,34 @@
+name: Stock Forecasting Optimization CD Worfklow
+
+on:
+    push:
+        branches:
+            - 'main'
+
+jobs:
+    cd_checks_deploy:
+        runs-on: ubuntu-latest
+        environment: prod
+        steps:
+          - name: Checkout repository
+            uses: actions/checkout@v7
+          - name: Install uv
+            uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+          - name: Install custom package and dependencies
+            run: uv sync --extra dev
+          - name: Lint check
+            run: uv run ruff check .
+          - name: format check
+            run: uv run ruff format --check .
+          - name: Unit Testing Pytest
+            run: uv run pytest tests/unit
+          - name: Install databricks CLI
+            uses: databricks/setup-cli@main
+          - name: Deploy Bundle
+            env:
+                DATABRICKS_HOST: ${{secrets.DATABRICKS_HOST}}
+                DATABRICKS_CLIENT_ID: ${{secrets.DATABRICKS_CLIENT_ID}}
+                DATABRICKS_CLIENT_SECRET: ${{secrets.DATABRICKS_CLIENT_SECRET}}
+            run: |
+                echo "Deploying commit: ${{github.sha}}"
+                databricks bundle deploy --var="notification_email=${{secrets.NOTIFICATION_EMAIL}}" -t prod
