@@ -19,41 +19,9 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-14-E2-S3 CI Workflow
 
 ## [Released]
-
-## 2026-12-17 SFP-15-E2-S4 CD Workflow
-
-### Added
-
-- created the **deploy.myl** file that controls the worklow for the CD portion of the CI/CD pipeline to deploy to main
-- created a prod env in github for this job to run on
-- created service principal credentials for prod
-- created the steps for the deploy job:
-   - checkout repository
-   - install uv
-   - sync uv with resposority packages and extra optional dependencies
-   - run ruff check
-   - run ruff format check
-   - run pytest
-   - install databricks cli
-   - deploy bundle to prod
-
-## 2026-12-17 SFP-14-E2-S3 CI Workflow
-
-### Added
-
-- created the **ci.yml** file that controls the workflow for CI
-- ci runs on pull request to *main*
-- ci does the following:
-   - check out repository
-   - install uv
-   - use uv to sync using pyproject with --extra flag to ensure the dev additional dependencies get install which has ruff and pytest
-   - run ruff check for linting
-   - run ruff format --check to check for formating issues
-   - run pyt test on the tests/unit folder
-   - install databricks cli
-   - validate bundle on prod target
 
 ## 2026-12-15 SFP-13-E2-S2 Entry Point and Paramater Pattern
 
