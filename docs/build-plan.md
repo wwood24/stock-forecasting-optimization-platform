@@ -218,9 +218,9 @@ As a developer, I want a standard way for tasks to receive parameters so that ev
 ### E2-S3 CI workflow — In Progress
 As a developer, I want every PR checked automatically so that broken code never reaches main.
 
-- [ ] Add `.github/workflows/ci.yml` (§14): uv setup, ruff, unit tests, `databricks/setup-cli`, `bundle validate -t prod`
-- [ ] Add repo secrets `DATABRICKS_HOST` and `DATABRICKS_TOKEN` (PAT)
-- [ ] Turn on branch protection for `main`: require the CI check and a PR
+- [x] Add `.github/workflows/ci.yml` (§14): uv setup, ruff, unit tests, `databricks/setup-cli`, `bundle validate -t prod`
+- [x] Add repo secrets `DATABRICKS_HOST` and `DATABRICKS_TOKEN` (PAT)
+- [x] Turn on branch protection for `main`: require the CI check and a PR
 
 **AC**
 - A PR with a failing test is blocked.

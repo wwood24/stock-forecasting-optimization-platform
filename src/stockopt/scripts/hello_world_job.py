@@ -1,7 +1,4 @@
-import argparse
-import stockopt
 from stockopt.entrypoints import parse_args
-
 
 
 def hello_world():
