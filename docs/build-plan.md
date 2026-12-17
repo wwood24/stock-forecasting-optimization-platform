@@ -227,12 +227,12 @@ As a developer, I want every PR checked automatically so that broken code never 
 - A PR with a lint error is blocked.
 - A clean PR shows green.
 
-### E2-S4 CD workflow — TODO
+### E2-S4 CD workflow — Done
 As a developer, I want merges to main to deploy to prod so that prod always equals main.
 
-- [ ] Add `.github/workflows/deploy.yml` on push to `main`: tests then `databricks bundle deploy -t prod`
-- [ ] Create GitHub Environment `prod` with yourself as required reviewer; reference it from the job
-- [ ] Try to create a service principal with OAuth secret; if Free Edition supports it, switch secrets and document; otherwise document the PAT limitation
+- [x] Add `.github/workflows/deploy.yml` on push to `main`: tests then `databricks bundle deploy -t prod`
+- [x] Create GitHub Environment `prod` with yourself as required reviewer; reference it from the job
+- [x] Try to create a service principal with OAuth secret; if Free Edition supports it, switch secrets and document; otherwise document the PAT limitation
 
 **AC**
 - Merging a PR deploys to prod after approval.
