@@ -19,6 +19,7 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-14-E2-S3 CI Workflow
 
 ## [Released]
 
@@ -38,9 +39,6 @@ When a PR for a story merges to `main`:
    - run pytest
    - install databricks cli
    - deploy bundle to prod
-
-### Bug Fixes
-- had to fix spelling bug in deploy.yml as misspelled bundle
 
 ## 2026-12-17 SFP-14-E2-S3 CI Workflow
 

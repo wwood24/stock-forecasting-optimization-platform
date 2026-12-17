@@ -215,7 +215,7 @@ As a developer, I want a standard way for tasks to receive parameters so that ev
 - A manual run with an overridden `as_of_date` prints that date.
 - A default run prints the run start date.
 
-### E2-S3 CI workflow — Done
+### E2-S3 CI workflow — In Progress
 As a developer, I want every PR checked automatically so that broken code never reaches main.
 
 - [x] Add `.github/workflows/ci.yml` (§14): uv setup, ruff, unit tests, `databricks/setup-cli`, `bundle validate -t prod`
@@ -227,12 +227,12 @@ As a developer, I want every PR checked automatically so that broken code never 
 - A PR with a lint error is blocked.
 - A clean PR shows green.
 
-### E2-S4 CD workflow — Done
+### E2-S4 CD workflow — TODO
 As a developer, I want merges to main to deploy to prod so that prod always equals main.
 
-- [x] Add `.github/workflows/deploy.yml` on push to `main`: tests then `databricks bundle deploy -t prod`
-- [x] Create GitHub Environment `prod` with yourself as required reviewer; reference it from the job
-- [x] Try to create a service principal with OAuth secret; if Free Edition supports it, switch secrets and document; otherwise document the PAT limitation
+- [ ] Add `.github/workflows/deploy.yml` on push to `main`: tests then `databricks bundle deploy -t prod`
+- [ ] Create GitHub Environment `prod` with yourself as required reviewer; reference it from the job
+- [ ] Try to create a service principal with OAuth secret; if Free Edition supports it, switch secrets and document; otherwise document the PAT limitation
 
 **AC**
 - Merging a PR deploys to prod after approval.
