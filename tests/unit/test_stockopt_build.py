@@ -7,5 +7,6 @@ def test_stockopt_version():
     assert current_version=='1.0.0a1'
     
 def test_failed_assert():
-   
-    assert 1==2  # noqa: PLR0133
+    one = 1
+    two = 2
+    assert one == two
