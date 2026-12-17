@@ -11,7 +11,7 @@ include:
 artifacts:
   python_artifact:
     type: whl
-    build: python3 -m build
+    build: python -m build
 
 variables:
   catalog:
