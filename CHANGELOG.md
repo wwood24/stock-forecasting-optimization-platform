@@ -44,7 +44,7 @@ When a PR for a story merges to `main`:
 
 - Had to use the PAT and not service principal as failing to connect to databricks on the free account
 - had to add a uv pip install build to have the build package in the venv when running github actions as deployment failed at building the package
-- updated databricks.yml not to use python3 -m build but use python -m build as getting build not found
+- updated deploy.yml to have the databricks deploy run as a subprocess of uv so that the build package tied to uv is part of the path when databricks.yml tries and build the package.
 
 ## 2026-12-17 SFP-14-E2-S3 CI Workflow
 

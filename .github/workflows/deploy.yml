@@ -32,4 +32,4 @@ jobs:
                 DATABRICKS_TOKEN: ${{secrets.DATABRICKS_TOKEN}}
             run: |
                 echo "Deploying commit: ${{github.sha}}"
-                databricks bundle deploy --var="notification_email=${{secrets.NOTIFICATION_EMAIL}}" -t prod
+                uv run databricks bundle deploy --var="notification_email=${{secrets.NOTIFICATION_EMAIL}}" -t prod
