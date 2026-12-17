@@ -67,7 +67,7 @@ def create_args(args=None) -> argparse.Namespace:
         help="Path to the config directory folder.",
     )
     parser.add_argument(
-        "-catalog", type=str, help="Name of catalog we will be working in"
+        "--catalog", type=str, help="Name of catalog we will be working in"
     )
     parser.add_argument("--schema_bronze", type=str, help="Name of bronze schema")
     parser.add_argument("--schema_silver", type=str, help="Name of silver schema")
