@@ -40,6 +40,10 @@ When a PR for a story merges to `main`:
    - install databricks cli
    - deploy bundle to prod
 
+### Update
+
+Had to use the PAT and not service principal as failing to connect to databricks on the free account
+
 ## 2026-12-17 SFP-14-E2-S3 CI Workflow
 
 ### Added

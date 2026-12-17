@@ -27,8 +27,7 @@ jobs:
           - name: Deploy Bundle
             env:
                 DATABRICKS_HOST: ${{secrets.DATABRICKS_HOST}}
-                DATABRICKS_CLIENT_ID: ${{secrets.DATABRICKS_CLIENT_ID}}
-                DATABRICKS_CLIENT_SECRET: ${{secrets.DATABRICKS_CLIENT_SECRET}}
+                DATABRICKS_TOKEN: ${{secrets.DATABRICKS_TOKEN}}
             run: |
                 echo "Deploying commit: ${{github.sha}}"
                 databricks bundle deploy --var="notification_email=${{secrets.NOTIFICATION_EMAIL}}" -t prod
