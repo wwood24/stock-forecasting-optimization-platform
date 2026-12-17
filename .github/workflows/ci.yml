@@ -14,7 +14,7 @@ jobs:
           - name: Install uv
             uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
           - name: Install custom package and dependencies
-            run: uv sync --extra dev  # we use the --extra to install the package in dev dependencies to add ruff and pytest
+            run: uv sync --extra dev   # we use the --extra to install the package in dev dependencies to add ruff and pytest
           - name: Linting Check
             run: uv run ruff check .
           - name: Formatting Check
