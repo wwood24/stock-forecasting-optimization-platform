@@ -31,4 +31,4 @@ jobs:
                 DATABRICKS_CLIENT_SECRET: ${{secrets.DATABRICKS_CLIENT_SECRET}}
             run: |
                 echo "Deploying commit: ${{github.sha}}"
-                databricks bundel deploy --var="notification_email=${{secrets.NOTIFICATION_EMAIL}}" -t prod
+                databricks bundle deploy --var="notification_email=${{secrets.NOTIFICATION_EMAIL}}" -t prod

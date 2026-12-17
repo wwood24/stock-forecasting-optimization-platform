@@ -39,6 +39,9 @@ When a PR for a story merges to `main`:
    - install databricks cli
    - deploy bundle to prod
 
+### Bug Fixes
+- had to fix spelling bug in deploy.yml as misspelled bundle
+
 ## 2026-12-17 SFP-14-E2-S3 CI Workflow
 
 ### Added
