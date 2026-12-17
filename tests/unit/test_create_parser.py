@@ -1,9 +1,10 @@
-import pytest
-from stockopt.entrypoints import parse_args, RunContext, create_args
+
 import datetime as dt
 from pathlib import Path
-import argparse
-import sys
+
+import pytest
+
+from stockopt.entrypoints import RunContext, create_args, parse_args
 
 
 def test_as_of_date_param():
