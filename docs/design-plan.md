@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v1.0 — supersedes `00_job_dependency_graph.md`, `00_system_depency_graph.md`, `00_system_overview.md`, `01_data_architecture.md`, `02_forecasting_design.md` (move these to `docs/archive/`) |
+| Status | Draft v1.1 (2026-12-18: reconciled with build plan — runtime parameters, D11 inception date, D12 sector caps, open items O12–O18) — v1.0 supersedes `00_job_dependency_graph.md`, `00_system_depency_graph.md`, `00_system_overview.md`, `01_data_architecture.md`, `02_forecasting_design.md` (move these to `docs/archive/`) |
 | Owner | You (ML Engineer / builder) |
 | Platform | Databricks Free Edition (serverless, Unity Catalog), local IDE, GitHub + GitHub Actions |
 | Orchestration | Databricks Lakeflow Jobs defined in Databricks Declarative Automation Bundles. **No Airflow.** |
@@ -113,43 +113,53 @@ Schemas (`bronze`, `silver`, `gold`, `serving`) are declared as bundle resources
 
 ## 6. Repository layout
 
+Items marked *(planned)* don't exist yet; the story that creates them is noted.
+
 ```text
-stock-forecast-platform/
+stock-forecasting-optimization-platform/
 ├── CLAUDE.md
 ├── README.md
+├── CHANGELOG.md
+├── LICENSE
 ├── databricks.yml                 # bundle root: variables, targets, artifacts
-├── pyproject.toml                 # setuptools manage; builds the stockopt wheel
-├── configs/                        # business config (versioned, validated)
+├── pyproject.toml                 # setuptools build of the stockopt wheel; [project.scripts] = one entry point per job task
+├── stockopt_daily_env.yml         # conda env for daily work (pip install -e ".[dev]")
+├── stockopt_db_connect_env.yml    # conda env for Databricks Connect (pip install -e ".[dev,connect]")
+├── configs/                       # business config (versioned, validated): exactly six files
 │   ├── base.yml                   # universe: tickers, sectors, exchanges, benchmarks
-│   ├── data.yml                   # history start, min history, fetch overlap
+│   ├── data.yml                   # history start, min history, fetch overlap (planned, E3-S1)
 │   ├── forecasting.yml            # horizon, Prophet params, rot thresholds
 │   ├── allocation.yml             # risk_level -> optimizer params, sector caps
 │   ├── capital.yml                # initial capital, inception date, rebalance rule
-│   └── sentiment.yml              # news sources, LLM settings, prompt version, feature windows
+│   └── sentiment.yml              # news sources, LLM settings, prompt version, feature windows (planned, E3-S1)
 ├── resources/                     # bundle resource definitions
 │   ├── schemas.yml
-│   ├── daily_market_data.job.yml
-│   ├── portfolio_rebalance.job.yml
-│   ├── portfolio_backfill.job.yml
-│   └── dashboard.app.yml
+│   ├── hello_world.job.yml        # toy job from E2; remove once a real job exists
+│   ├── daily_market_data.job.yml  # (planned, E4-S3)
+│   ├── portfolio_rebalance.job.yml  # (planned, E7-S1)
+│   ├── portfolio_backfill.job.yml # (planned, E9-S4)
+│   └── dashboard.app.yml          # (planned, E11-S1)
 ├── src/stockopt/
-│   ├── config.py                  # pydantic models + loader
-│   ├── tables.py                  # table name resolution + read/write helpers (enforces as_of_date)
-│   ├── calendars.py               # exchange calendars, trading-day helpers
+│   ├── __init__.py
+│   ├── version.py
+│   ├── runtime.py                 # RunContext + parse_args: shared plumbing, no Spark (E2-S5)
+│   ├── entrypoints.py             # one function per job task; the only Spark edge besides tables.py (D8, D13)
+│   ├── config.py                  # pydantic models + loader (planned, E3-S2)
+│   ├── tables.py                  # table name resolution + read/write helpers, enforces as_of_date (planned, E4)
+│   ├── calendars.py               # exchange calendars, trading-day and session-close helpers (planned, E3-S3)
 │   ├── ingestion/                 # prices (yfinance adapter) + news (Agno toolkits)
-│   ├── agents/                    # Agno agents, pydantic output schemas, prompts/ (versioned)
+│   ├── agents/                    # Agno sentiment agent, pydantic output schemas, prompts/ (versioned)
 │   ├── quality/
 │   ├── features/
 │   ├── forecasting/
 │   ├── optimization/
 │   ├── ledger/
-│   ├── evaluation/
-│   └── entrypoints.py             # one function per job task (wheel entry points)
-├── app/                           # Streamlit Databricks App
+│   └── evaluation/
+├── app/                           # Streamlit Databricks App (only a placeholder until E11-S1)
 │   ├── app.py
 │   ├── app.yaml
 │   └── requirements.txt
-├── notebooks/                     # exploration only, never called by jobs
+├── notebooks/                     # exploration only, never called by jobs (hard rule 10)
 ├── tests/
 │   ├── unit/                      # pure Python, run in CI
 │   ├── integration/               # Databricks Connect, run locally against dev
@@ -157,31 +167,37 @@ stock-forecast-platform/
 ├── docs/
 │   ├── design-plan.md
 │   ├── build-plan.md
-│   ├── decisions/                 # ADRs: one file per decision
-│   └── archive/                   # superseded original docs
+│   ├── story_review_checklist.md  # run at the start of every story
+│   └── decisions/                 # ADRs: one file per decision
+├── archive/                       # gitignored: superseded original docs and old job YAMLs; never a reference
+├── scratch/                       # gitignored: local spike notebooks
 └── .github/workflows/
     ├── ci.yml
     └── deploy.yml
 ```
 
+**Entry points (D8, D13).** Every job task is a `python_wheel_task`. Each task is one function in `stockopt/entrypoints.py`, registered under its own name in `pyproject.toml` `[project.scripts]` (e.g. `ingest-prices = "stockopt.entrypoints:ingest_prices"`); the job YAML refers to that name via `entry_point`, with `package_name: stockopt`. Entry-point functions stay thin: parse args (`runtime.parse_args`) → `load_config` → read via `tables` → call pure functions → write via `tables` → log a one-line summary. `spark_python_task` scripts outside the package were rejected: they still need the wheel for `import stockopt`, so they add a second artifact that can drift from it, and they're harder to unit-test.
+
 The deployed bundle syncs `configs/` to the workspace. Jobs receive `--config_dir=${workspace.file_path}/configs`; locally it defaults to `./configs`. Changing configs therefore goes through PR and CI/CD like code.
 
 ## 7. Configuration contract
 
-Your existing YAML files must be reconciled against this contract (build plan E3). The `environment.yml` responsibilities are split up: environment differences move to bundle targets, `run_id` comes from Databricks (`{{job.run_id}}`), and data-window settings move to `data.yml`. `runtime.yml` is retired; its values become job parameters.
+Your existing YAML files must be reconciled against this contract (build plan E3). The `environment.yml` responsibilities are split up: environment differences move to bundle targets, `run_id` is a runtime value passed to each task (see **Runtime parameters** below), and data-window settings move to `data.yml`. `runtime.yml` is retired; its values become job parameters.
+
+**Rule for reconciling:** every key in the old YAML either has a home in this contract (move it), conflicts with a confirmed decision (delete it), or is not in the contract (drop it, or deliberately add it here in the same PR). Nothing stays just because it was already there. The contract is exactly six files: `base.yml`, `data.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml`, `sentiment.yml`.
 
 ```yaml
 # base.yml
 universe:
   - {ticker: "AAPL", sector: "Technology", exchange: "XNYS", asset_type: "stock"}   # example
-  # ... 8 stocks total
+  # ... 9 stocks total (O1: the universe comes from your base.yml); every ticker needs sector + exchange
 benchmarks:
   - {ticker: "SPY",    exchange: "XNYS", asset_type: "benchmark", name: "S&P 500"}
   - {ticker: "XFN.TO", exchange: "XTSE", asset_type: "benchmark", name: "Canadian Financials"}
 primary_calendar: "XNYS"            # used for rebalance-day logic [ASSUMED]
 
 # data.yml
-history_start_date: "2015-01-01"
+history_start_date: "2015-01-01"    
 min_history_days: 756               # ~3 trading years [ASSUMED]
 fetch_overlap_days: 5               # re-fetch window to catch late corrections
 
@@ -199,10 +215,13 @@ risk_levels:
   balanced:     {risk_aversion: 5.0,  max_asset_weight: 0.25, sector_caps: {...}}
   aggressive:   {risk_aversion: 2.0,  max_asset_weight: 0.35, sector_caps: {...}}
 covariance_lookback_days: 252
+# D12: sector_caps are upper limits (<=). Per risk level, sum over sectors of
+# min(cap, n_tickers_in_sector * max_asset_weight) must be > 1; the excess over 1 is
+# how much room forecasts have to change the sector mix. Values are placeholders (O18).
 
 # capital.yml
 initial_capital: 100000
-inception_date: "2023-01-31"        # first simulated rebalance [ASSUMED]
+inception_date: "2024-12-31"        # day 0: first simulated rebalance; must be a rebalance day on primary_calendar (D11)
 rebalance_rule: "last_trading_day_of_month"
 
 # sentiment.yml
@@ -219,9 +238,31 @@ decay_half_life_sessions: 3
 min_eval_periods: 3                 # rebalances the challenger must win before it's used
 ```
 
-**Validation:** `config.py` loads all files into pydantic models at task start. It checks that every ticker has a sector and exchange, that sector caps exist for every sector present, that `risk_level` is one of the three values, and that weights are in (0, 1]. An invalid config fails the task before any data is touched. This answers original question Q14 for the backend as well as the UI.
+**Validation:** `config.py` loads all files into pydantic models at task start. It checks that:
 
-**Job parameters (runtime):** `as_of_date` (default `{{job.start_time.iso_date}}`), `mode` (`incremental` | `full_refresh`), `config_dir`, catalog and schema names.
+- every ticker has a sector and an exchange in {`XNYS`, `XTSE`}, and no benchmark ticker is in the universe,
+- `risk_levels` has exactly the keys `conservative`, `balanced`, `aggressive`,
+- weights and caps are in (0, 1],
+- sector caps exist for every universe sector, and per risk level the caps are feasible with slack (D12 rule above),
+- `inception_date` satisfies `rebalance_rule` on `primary_calendar` (D11; needs `calendars.py`, so it is added in E3-S3).
+
+An invalid config fails the task before any data is touched. This answers original question Q14 for the backend as well as the UI. Validating the *runtime* `risk_level` argument is not config validation: `parse_args` checks it against the config's `risk_levels` keys.
+
+**Runtime parameters.** These are not config; they reach each task as command-line arguments and are parsed into `RunContext`. `RunContext` grows field by field as the story that first needs a value is built, but the full planned list lives here so the contract is visible (the shape of `RunContext` is open item O12).
+
+| Parameter | Source | Used by | First story |
+|---|---|---|---|
+| `as_of_date` | Job parameter, default `{{job.start_time.iso_date}}` (daily job). In `portfolio_rebalance` it is required: default `""` and the entry point raises if empty, because job parameters must have a default | All tasks | E2-S2 |
+| `mode` | Job parameter: `incremental` \| `full_refresh` | `ingest_prices` (other tasks: O17) | E2-S2 |
+| `config_dir` | Job parameter, `${workspace.file_path}/configs` | All tasks | E2-S2 |
+| `catalog`, `schema_*` | Job parameters from bundle variables / schema resources | All tasks | E2-S2 |
+| `run_id` | Task parameter `{{job.run_id}}` passed directly in each task's `parameters`, **not** a job parameter, so it can't be overridden at trigger time | Every writer of a `run_id` / `ingestion_run_id` column | E4-S3 |
+| `git_sha` | Task parameter `${bundle.git.commit}` (verify it resolves with `bundle validate`) | `allocation_decision_log` | E8-S3 |
+| `risk_levels` | `portfolio_rebalance` job parameter (JSON list) | `for_each_task` inputs | E8-S3 |
+| `risk_level` | `for_each_task` input `{{input}}` | `allocate_and_rebalance` | E8-S3 |
+| `start_date`, `end_date` | `portfolio_backfill` job parameters | `list_rebalance_dates`, `mark_to_market` range | E9-S2 |
+
+Note: inside a `run_job_task` child job, `{{job.run_id}}` is the child's run ID. If you want lineage back to the parent daily run, pass the parent's run ID as an extra parameter.
 
 ## 8. Data model
 
@@ -273,16 +314,18 @@ Bronze is append-only. Re-ingesting is safe because Silver deduplicates by takin
 | `volume <= 0` | reject [ASSUMED; could be downgraded to warn for thin ETFs] |
 | `trade_date` is not a trading session on the ticker's exchange calendar | reject |
 
-**`silver.prices_daily_rejected`** stores rejected rows with `rejection_reasons array<string>` and `run_id`, so nothing disappears silently.
+**`silver.prices_daily_rejected`** stores rejected rows with `rejection_reasons array<string>` and `run_id`, so nothing disappears silently. It needs a logical key so that re-running the same `as_of_date` does not duplicate rejects (hard rule 4); the key is open item O17.
 
 **`silver.data_quality_metrics`** has columns `run_id, as_of_date, ticker, check_name, status (pass|warn|fail), observed_value, threshold, checked_at`. These job-level checks **fail the task** (blocking downstream):
 
 - a ticker has fewer than `min_history_days` valid rows,
 - duplicate `(ticker, trade_date)` rows in Silver,
 - a missing expected session (a trading day per calendar with no row) older than the overlap window,
-- reject rate above 5% in a run [ASSUMED].
+- reject rate above `max_reject_rate` in a run (default 0.05 [ASSUMED]; the key is added to `data.yml` in E5-S3).
 
-**`silver.returns_daily`** has key `(ticker, trade_date)`. Columns: `adj_close`, `simple_return`, `log_return`, `vol_21d`, `vol_63d` (annualized rolling std of log returns). It is computed per ticker on its own trading days.
+Whether `run_id` belongs in this table's key (an audit history of every run) or not (re-runs replace results) is open item O17.
+
+**`silver.returns_daily`** has key `(ticker, trade_date)`. Columns: `adj_close`, `simple_return`, `log_return`, `vol_21d`, `vol_63d` (annualized rolling std of log returns; the window lengths come from config, added in E6-S1). It is computed per ticker on its own trading days.
 
 **Wide returns matrix:** this is not persisted. The optimizer pivots `returns_daily` in memory and inner-joins on dates where all universe tickers traded (C6). This replaces the old `silver.feature_returns_wide` table and avoids a Delta table whose columns change whenever the universe does.
 
@@ -291,7 +334,7 @@ Bronze is append-only. Re-ingesting is safe because Silver deduplicates by takin
 **`silver.news_sentiment`** has key `(article_id, ticker, prompt_version)`. It stores one scored row per article, ticker, and prompt version. Columns:
 
 - `published_at`
-- `effective_session_date`: the first session on the ticker's exchange whose 16:00 ET close is after `published_at` (C8)
+- `effective_session_date`: the first session on the ticker's exchange whose scheduled close is after `published_at` (C8). The close time comes from the exchange calendar via `calendars.session_close()`, not a hardcoded 16:00 ET, so early closes (e.g. 13:00 ET the day after US Thanksgiving) are handled. `effective_session_date()` lives in `calendars.py` (E3-S3).
 - `sentiment_score` (−1 to 1), `sentiment_label`, `relevance` (0–1), `confidence`, `rationale` (25 words or fewer)
 - `model_name`, `prompt_version`, `scored_at`, `run_id`
 
@@ -301,7 +344,7 @@ Bronze is append-only. Re-ingesting is safe because Silver deduplicates by takin
 
 | Table | Key | Purpose |
 |---|---|---|
-| `gold.forecasts` | (model_type, ticker, as_of_date, target_date) | Point forecasts and intervals for `naive`, `drift`, `prophet`, `prophet_sentiment`. Also `horizon_step`, `yhat`, `yhat_lower`, `yhat_upper`, `mlflow_run_id`, `model_version` |
+| `gold.forecasts` | (model_type, ticker, as_of_date, target_date) | Point forecasts and intervals for `naive`, `drift`, `prophet`, `prophet_sentiment`. Also `horizon_step`, `yhat`, `yhat_lower`, `yhat_upper`, `mlflow_run_id`, `model_version`. Whether `yhat` is stored in log or price space is open item O15; all models must use the same space. Date-bounded reads filter on `as_of_date`, not `target_date` |
 | `gold.forecast_metrics` | (model_type, ticker, as_of_date) | Realized accuracy of past forecasts whose targets are now ≤ as_of_date: `mape`, `smape`, `mase`, `interval_coverage`, `beats_naive`, `rot_flag` |
 | `gold.target_allocations` | (portfolio_id, as_of_date, ticker) | `risk_level`, `sector`, `expected_return`, `target_weight`, `binding_constraint`, `optimizer_status`, `fallback_used` |
 | `gold.allocation_decision_log` | (portfolio_id, as_of_date) | Audit record: config hash, git SHA, model versions used, rot flags, optimizer status, summary |
@@ -309,7 +352,11 @@ Bronze is append-only. Re-ingesting is safe because Silver deduplicates by takin
 | `gold.portfolio_valuation_daily` | (portfolio_id, valuation_date) | `holdings_value`, `cash`, `total_value`, `daily_return`, `cumulative_return`, `unrealized_pnl`, `realized_pnl_to_date` |
 | `gold.performance_comparison` | (portfolio_id, benchmark_id, as_of_date, period) | `period` ∈ MTD/YTD/since_inception; `portfolio_return`, `benchmark_return`, `excess_return`; later `sharpe`, `max_drawdown` |
 
-**Unified ledger:** benchmarks are modelled as portfolios (`portfolio_type = 'benchmark'`) in the same ledger and valuation tables, rather than a separate `benchmark_ledger`. One code path computes valuation for both, which makes comparisons fair by construction. Portfolio IDs are `strategy_conservative`, `strategy_balanced`, `strategy_aggressive`, `benchmark_spy`, and `benchmark_xfn`.
+**Unified ledger:** benchmarks are modelled as portfolios (`portfolio_type = 'benchmark'`) in the same ledger and valuation tables, rather than a separate `benchmark_ledger`. One code path computes valuation for both, which makes comparisons fair by construction. Portfolio IDs are `strategy_conservative`, `strategy_balanced`, `strategy_aggressive`, `benchmark_spy`, and `benchmark_xfn`. Benchmark IDs and UC model names are derived from tickers by one shared helper, `ticker_slug()` (lowercase, exchange suffix such as `.TO` handled, dots replaced), because a raw ticker like `PRL.TO` is not a valid UC object name.
+
+**Which dates get a valuation** when the universe mixes XNYS and XTSE tickers (e.g. Canada Day, US Thanksgiving) is open item O13. Note that valuing a holding at its last available price is an as-of join, which must be squared with hard rule 8 (no forward-fill) in that decision.
+
+**Date-bounded reads.** Each table's schema entry in `tables.py` names the column that `read(as_of_date=...)` filters on: `trade_date`, `as_of_date`, `event_date`, `valuation_date`, or `effective_session_date`. Who creates tables and how schemas evolve is open item O16.
 
 ### 8.4 Serving — stable contract for the app
 
@@ -320,6 +367,7 @@ These are views only, re-created idempotently by the `publish_serving` task:
 - `serving.v_forecast_quality` — latest forecast metrics per ticker and model
 - `serving.v_performance_summary` — headline comparison per period
 - `serving.v_news_sentiment` — recent scored headlines and daily sentiment per ticker
+- `serving.v_data_quality` — latest DQ check results, including sentiment coverage (for the Data health page, since the app reads only `serving`)
 
 ### 8.5 Mapping from the old documents
 
@@ -341,7 +389,7 @@ These are views only, re-created idempotently by the `publish_serving` task:
 
 ## 9. Orchestration — Databricks jobs
 
-Three jobs, all defined in `resources/*.job.yml`. Every task is a `python_wheel_task` calling an entry point in `stockopt.entrypoints`. Job parameters are passed to each task as `--name=value` arguments.
+Three jobs, all defined in `resources/*.job.yml`. Every task is a `python_wheel_task` calling an entry point in `stockopt.entrypoints` (§6). Job parameters are passed to each task as `--name value` argument pairs in the task's `parameters` list.
 
 ```mermaid
 flowchart TD
@@ -369,7 +417,7 @@ flowchart TD
 
 | Task | Reads | Writes | Notes |
 |---|---|---|---|
-| `ingest_prices` | base.yml, data.yml, Yahoo | `bronze.prices_daily` | `incremental`: fetch `[last_loaded - overlap, as_of_date]`; `full_refresh`: from `history_start_date` |
+| `ingest_prices` | base.yml, data.yml, Yahoo | `bronze.prices_daily` | `incremental`: fetch `[last_loaded - overlap, as_of_date]`, falling back to `full_refresh` when the table is empty; `full_refresh`: from `history_start_date`. A ticker listed after `history_start_date` starts at its first trading day |
 | `validate_prices` | bronze | `silver.prices_daily_valid`, `silver.prices_daily_rejected`, `silver.data_quality_metrics` | Fails the job on any `fail` check (replaces old "terminate DAG" rule) |
 | `build_features` | silver.prices_daily_valid | `silver.returns_daily` | MERGE on key |
 | `ingest_news` | base.yml, sentiment.yml, news tools | `bronze.news_articles` | Parallel to the price branch; calls Agno toolkit functions directly (§10.1) |
@@ -382,7 +430,7 @@ flowchart TD
 | `compute_performance` | valuation | `gold.performance_comparison` | |
 | `publish_serving` | — | `serving.*` views | Idempotent `CREATE OR REPLACE VIEW` |
 
-Schedule: Quartz cron `0 0 18 ? * MON-FRI`, timezone `America/Toronto` (after both exchanges close). Holidays are handled in code: on a non-session day, `ingest_prices` returns early, and validation treats "no new rows" as pass. Retries are 2 per task with backoff. On failure, an email notification goes to you.
+Schedule: Quartz cron `0 0 18 ? * MON-FRI`, timezone `America/Toronto` (after both exchanges close). Holidays are handled in code: on a day that is not a session on **any** universe exchange, `ingest_prices` returns early, and validation treats "no new rows" as pass. On a day open on only one exchange (e.g. Canada Day), only that exchange's tickers get new rows. Retries are 2 per task with backoff. On failure, an email notification goes to you.
 
 #### 9.1.1 The sentiment branch is non-blocking
 
@@ -390,7 +438,7 @@ Prices are required; sentiment is optional. `check_rebalance_day` uses `run_if: 
 
 ### 9.2 `portfolio_rebalance`
 
-Job parameters: `as_of_date` (required), `risk_levels` (default `["conservative","balanced","aggressive"]`).
+Job parameters: `as_of_date` (required: default `""`, and the entry point raises if it is empty, so a manual run can't silently rebalance "today"), `risk_levels` (default `["conservative","balanced","aggressive"]`), plus `config_dir`, `catalog`, and the schema names like every job.
 
 Running all three risk levels in parallel via `for_each_task` answers your open question Q12 and changes Q13. Instead of the user choosing one risk level that drives the pipeline, all three strategies are simulated side by side, and the Streamlit dropdown chooses which to *view*. This avoids re-running history whenever the user changes their mind, and the comparison is more instructive.
 
@@ -401,11 +449,13 @@ Running all three risk levels in parallel via `for_each_task` answers your open 
 | `forecast_prophet_sentiment` | Challenger: Prophet with sentiment regressors (§10.1). Skipped per ticker until `min_sentiment_sessions` of history exist |
 | `evaluate_forecasts` | Scores past forecasts with targets ≤ as_of_date → `gold.forecast_metrics`, sets `rot_flag` |
 | `allocate_and_rebalance` (for each risk_level) | Optimizer → `gold.target_allocations`, `gold.allocation_decision_log`; trades → `gold.portfolio_ledger` |
-| `ensure_benchmarks_initialized` | On the first run at or after `inception_date`, buy-and-hold purchase for each benchmark |
+| `ensure_benchmarks_initialized` | On the run where `as_of_date == inception_date` (D11), buy-and-hold purchase for each benchmark; a no-op on every later run |
+
+**Day 0.** `inception_date` is a rebalance day (D11), so the first `portfolio_rebalance` run is day 0: each strategy starts from `initial_capital` in cash and buys its first allocation, and each benchmark makes its one purchase. Before day 0 trades, the run fails with a clear message if any universe ticker has fewer than `min_history_days` valid rows up to `inception_date`. This is a data check, so config validation can't do it.
 
 ### 9.3 `portfolio_backfill`
 
-Simulates history. Parameters are `start_date` and `end_date`. `list_rebalance_dates` emits the rebalance dates as a task value list. A `for_each_task` with **concurrency 1** (the ledger is sequential) runs `portfolio_rebalance` per date, then valuation and performance are computed over the range. This is how the "pull history, then go forward in time" plan from the overview is executed.
+Simulates history. Parameters are `start_date` and `end_date`; a full backfill starts at `inception_date`. `list_rebalance_dates` emits the rebalance dates as a task value list. A `for_each_task` with **concurrency 1** (the ledger is sequential) runs `portfolio_rebalance` per date, then valuation and performance are computed over the range. This is how the "pull history, then go forward in time" plan from the overview is executed.
 
 Run the backfill only in `dev` while developing. In `prod`, run it once after the first deployment, then let the daily job carry the simulation forward.
 
@@ -431,7 +481,7 @@ This answers the four open questions in the old `02_forecasting_design.md`.
 
 **Why Prophet?** It handles trend changepoints and yearly seasonality and tolerates irregular dates (non-trading days need no imputation). Its components are interpretable, it fits 8 series in seconds, and it has a native MLflow flavor. It was chosen as a **learning vehicle with a known lifecycle**, not because it's expected to beat the market.
 
-**Why baselines exist.** Daily stock prices are close to a random walk, so the naive forecast (tomorrow = today) is hard to beat. Every model must justify itself against it. Baselines are `naive` (last value) and `drift` (last value + average historical change). MASE relative to naive is the headline metric: MASE < 1 means the model beats naive. Baselines also serve as the fallback when Prophet fails or rots.
+**Why baselines exist.** Daily stock prices are close to a random walk, so the naive forecast (tomorrow = today) is hard to beat. Every model must justify itself against it. Baselines are `naive` (last value) and `drift` (last value + average historical change). MASE relative to naive is the headline metric: MASE < 1 means the model beats naive. The exact definition is open item O14: classic MASE scales by the in-sample one-step naive MAE, while "relative MAE vs the naive forecast on the same window" is a different number. Baselines have no native intervals, so how `interval_coverage` applies to them is part of O14. Baselines also serve as the fallback when Prophet fails or rots.
 
 **What Prophet is bad at.** It has no autoregressive structure, so it ignores the most recent momentum and shocks. It assumes stable additive components, so regime changes and volatility clustering hurt it. It extrapolates trends linearly. Its intervals are often miscalibrated for financial data. It also assumes continuous calendars unless you supply trading-day future dates.
 
@@ -444,13 +494,13 @@ Watch-only signals (logged, not acted on): 21-day volatility above 2× its one-y
 **Modeling specifics:**
 - Target is `log(adj_close)` per stock, trained on all valid history up to `as_of_date`.
 - Future dates are generated from the exchange calendar (next 21 sessions), **not** `make_future_dataframe(freq="D")`.
-- Expected return for the optimizer = `exp(yhat[h] − log(last_adj_close)) − 1`.
+- Expected return for the optimizer = `exp(yhat[h] − log(last_adj_close)) − 1`. This formula assumes `yhat` is a **log** price; if forecasts are stored in price space (O15) it becomes `yhat[h] / last_adj_close − 1`.
 - Backtesting uses rolling origins at each past rebalance date (that is exactly what `evaluate_forecasts` accumulates over the backfill).
 
 **MLflow:**
-- Experiment: `/Users/<you>/stock-forecast/<target>`.
+- Experiment: one per bundle target, with the path from a bundle variable or an `experiments` bundle resource (not a hardcoded user path, and dev and prod must not share one). Verify on Free Edition.
 - One run per ticker per `as_of_date`, logging params, training window, and in-sample metrics, plus the model via the `mlflow.prophet` flavor with a signature.
-- Registered model: `<catalog>.gold.prophet_<ticker>`. The latest successful version gets alias `champion`.
+- Registered model: `<catalog>.gold.prophet_<ticker_slug>` (see `ticker_slug()` in §8.3). The latest successful version gets alias `champion`. Note this is "latest good", not champion/challenger promotion by evaluation; revisit in E7-S4. A full backfill creates roughly one version per ticker per rebalance; check Free Edition limits.
 - `gold.forecasts.model_version` links each forecast to the version that produced it.
 
 ### 10.1 Sentiment features with an Agno agent or ai_query fallback
@@ -459,13 +509,13 @@ The design has three stages. Each stage is a separate task so it can fail, retry
 
 **1. Collection (`ingest_news`).** For each ticker, code calls Agno's Yahoo Finance news function and a news search toolkit (DuckDuckGo) **directly**, rather than letting an agent decide which tools to call. This keeps collection deterministic and testable while you learn the toolkit layer. A fully agentic "news research" mode, where the agent picks queries and sources, is a stretch story. It requires a grounding check: only URLs that actually appeared in a tool result are kept, so the agent can't invent articles.
 
-**2. Scoring (`score_sentiment`).** An Agno `Agent` scores batches of articles. If E1-S6 finds the Agno agent can't reliably call the configured Databricks model (R9), scoring falls back to Databricks `ai_query` with a structured JSON response instead — called via the SQL Statement Execution API rather than Spark SQL, so `agents/sentiment.py` stays free of a `pyspark` import and the pure-core rule (design principle 3) still holds [ASSUMED — confirm the calling mechanism once E1-S6 resolves R9]. Either way, the structured output schema is a pydantic `ArticleSentiment` model with these fields: score (−1 to 1), label, relevance to the ticker (0–1), confidence, and a rationale of 25 words or fewer.
+**2. Scoring (`score_sentiment`).** An Agno `Agent` scores batches of articles. E1-S6 resolved R9: the agent works with the Databricks model when it is given plain Python data (or custom tool functions) and a pydantic output schema; what fails is handing Agno's built-in toolkits to an agent on a Databricks model. So scoring uses the Agno agent, and collection keeps calling toolkit functions directly. Databricks `ai_query` stays only as a contingency if that changes. The structured output schema is a pydantic `ArticleSentiment` model with these fields: score (−1 to 1), label, relevance to the ticker (0–1), confidence, and a rationale of 25 words or fewer.
 
 - Temperature is 0.
 - The prompt lives in `agents/prompts/sentiment_<version>.md`; `prompt_version` and `model_name` are stored on every row.
 - Each article is scored once per prompt version. A new prompt version re-scores articles and is compared against the old one before it's adopted.
 
-**3. Aggregation (`build_sentiment_features`).** Builds `silver.sentiment_daily` (§8.2.1) usingAirflow the point-in-time session mapping (C8).
+**3. Aggregation (`build_sentiment_features`).** Builds `silver.sentiment_daily` (§8.2.1) using the point-in-time session mapping (C8).
 
 **How sentiment enters forecasting:**
 - `prophet_sentiment` adds `sentiment_3d` and `article_count` as Prophet extra regressors.
@@ -484,12 +534,16 @@ The design has three stages. Each stage is a separate task so it can fail, retry
 
 maximize `wᵀμ − λ · wᵀΣw` subject to `Σw = 1`, `0 ≤ wᵢ ≤ max_asset_weight`, and `Σ_{i∈sector} wᵢ ≤ sector_caps[sector]` for every sector.
 
+**Sector caps are upper limits, and they add up to more than 1 per risk level (D12).** If they added up to exactly 1, full investment would force every sector to its cap and the forecasts could not change the sector mix. With slack, strong forecasts can tilt toward a sector and weak ones move weight to other sectors. The behaviour test: *when every Technology forecast is negative, the aggressive Technology weight is below its cap and the other sectors absorb the difference.* Rejected alternatives were fixed sector targets (forecasts only pick stocks within a sector) and letting the optimizer hold cash (cash drag against fully invested benchmarks).
+
+**Optimizer vs execution.** The optimizer works on continuous weights. Whole shares (C2) are handled afterwards in trade conversion, and rounding down can only lower a holding, so the whole-share rule holds whether sector limits are caps or targets. It is not a reason to choose either.
+
 - μ: expected return per stock from the selected forecast model, or from the drift baseline when that ticker's `rot_flag` is set. The selected model is `prophet` by default, or `prophet_sentiment` once it has beaten `prophet` per §10.1.
 - Σ: sample covariance of daily log returns over `covariance_lookback_days` on common trading dates (C6), scaled to the 21-day horizon.
 - λ: `risk_aversion` from `allocation.yml` for the risk level.
 - Solver: `scipy.optimize.minimize` (SLSQP).
 
-**Fallbacks:** if the solver is infeasible or fails, use the equal-weight portfolio projected onto the constraints. If that also fails, keep the previous weights. The fallback used is recorded in `fallback_used` and the decision log.
+**Fallbacks:** if the solver is infeasible or fails, use the equal-weight portfolio projected onto the constraints (the projection is itself a small optimization problem: the closest feasible weights to equal weight). If that also fails, keep the previous weights. The fallback used is recorded in `fallback_used` and the decision log.
 
 **Weights → trades (C1, C2):** total value = holdings at today's `adj_close` + cash. Target shares = `floor(target_weight × total_value / price)`. Execute sells first, then buys. The remainder stays as cash.
 
@@ -569,6 +623,9 @@ There is no `dev` Git branch: "dev" is a deployment target. Jira is the system o
 | D8 | Python wheel tasks, not notebooks, for jobs |
 | D9 | Agno for news collection (toolkits) and sentiment scoring (agent with structured output); prices stay on the deterministic yfinance adapter |
 | D10 | Agents produce data, not decisions; sentiment enters forecasting only as a challenger that must beat plain Prophet |
+| D11 | Inception (day 0, first simulated rebalance) is 2024-12-31, set by the youngest ticker reaching `min_history_days` (`adr_dr11_inception_date.md`) |
+| D12 | Sector limits are caps that add up to more than 1 per risk level, with full investment (`adr_dr12_sector_caps.md`) |
+| D13 | Entry-point layout: one function per task in `entrypoints.py`, each registered in `[project.scripts]`; `RunContext`/`parse_args` in `runtime.py` (ADR to write in E2-S5) |
 
 Write a short ADR in `docs/decisions/` for each.
 
@@ -582,11 +639,18 @@ Write a short ADR in `docs/decisions/` for each.
 | O4 | Optimizer | Mean–variance with λ per risk level | confirmed default |
 | O5 | Benchmarks | Two separate buy-and-hold portfolios | confirmed default |
 | O6 | `volume <= 0` | Reject (vs warn) | confirmed default |
-| O7 | Initial capital and inception date | 100,000; 2023-01-31 |  change to 100,000; 2025-01-02 |
+| O7 | Initial capital and inception date | 100,000; 2023-01-31 |  change to 100,000; 2024-12-31 ADR11 |
 | O8 | Minimum history | 756 trading days | confirmed default |
 | O9 | Max drawdown | "Not allowed" — is this a constraint or just a metric? | confirmed default |
 | O10 | LLM for the sentiment agent | A Databricks Foundation Model endpoint if Free Edition provides one; otherwise an external provider via secret scope | confirmed default |
 | O11 | News sources | Yahoo Finance news + DuckDuckGo news | confirmed default |
+| O12 | Shape of `RunContext` as runtime parameters grow (§7) | One class with all fields optional, or a base class plus task-specific extensions (e.g. `risk_level` only for rebalance tasks) | open — decide by E4-S3 |
+| O13 | Which dates get a portfolio valuation when XNYS and XTSE holidays differ | `primary_calendar` sessions, common sessions only, or every session on either exchange (with the last-price question vs hard rule 8) | open — decide by E9-S2 |
+| O14 | MASE definition and interval coverage for baselines | Classic MASE (in-sample one-step naive scale) vs relative MAE against the naive forecast on the same window | open — decide by E7-S2 |
+| O15 | Space of `yhat` in `gold.forecasts` | Log price (matches the §10 formula) vs price | open — decide by E7-S1 |
+| O16 | Who creates tables and how schemas evolve | Created by `tables.py` on first write from its schema definitions, or by an explicit setup task | open — decide by E4-S2 |
+| O17 | Idempotency keys for `prices_daily_rejected` and `data_quality_metrics`, and what `full_refresh` means for Silver and feature tasks | — | open — decide by E5-S2 |
+| O18 | Sector cap values per risk level (D12) and the conservative Healthcare case (2 tickers) | Your numbers, satisfying the D12 feasibility rule | open — decide in E3-S1 |
 
 ## 18. Risks
 
@@ -600,7 +664,7 @@ Write a short ADR in `docs/decisions/` for each.
 | R6 | Scope creep over a year | Quarterly milestones in the build plan; stretch items held separately |
 | R7 | No historical news, so sentiment can't be backfilled | Start news ingestion in Q2; the challenger waits for `min_sentiment_sessions` |
 | R8 | LLM unavailable, rate-limited, or costly on Free Edition | Spike E1-S6; small batches, score only new articles, non-blocking branch |
-| R9 | Agno `Agent` doesn't reliably call Databricks models | Spike E1-S6; if it doesn't work, fall back to Databricks `ai_query` for scoring (toolkits for collection are unaffected — they already work without an agent) Toolkit calls do not work with an agent using the supplied databricks llms as they add additional key fields to the json defination of the tools that those models do not allow but the agent does work with databricks llm api and custom user tools. having the dataframe as per python with custom tool function to get news can use agno agent to perform sentinement analysis and produce data with correct pydantic output |
+| R9 | Agno `Agent` doesn't reliably call Databricks models | **Resolved in E1-S6.** Agno's built-in toolkits can't be handed to an agent on the Databricks models (the toolkits add JSON-schema fields those models reject). The agent does work with the Databricks model API, custom tool functions, and a pydantic output schema. So collection calls toolkit functions directly, and scoring uses the Agno agent on plain Python data. `ai_query` remains a contingency only. Record this in the O10 ADR. |
 | R10 | LLM scores vary across runs, models, or prompts | Temperature 0, structured output, versioned prompts, labeled eval set, re-score only on a version change |
-| R11 | Look-ahead through news timestamps (or timezone bugs) | Session mapping in one tested function (C8); all times stored in UTC |
+| R11 | Look-ahead through news timestamps (or timezone bugs) | Session mapping in one tested function, `calendars.effective_session_date()` (C8), using the calendar's real close time including early closes; all times stored in UTC |
 | R12 | News source terms of use | Store headlines, snippets, and links only, for personal non-commercial use; no full-text scraping |
