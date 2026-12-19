@@ -4,7 +4,7 @@ Guidance for Claude (and any developer) working in this repository. Read it full
 
 ## Project in one paragraph
 
-This is a year-long learning project that builds an end-to-end stock forecasting and portfolio optimization platform on **Databricks Free Edition**. Daily prices for 9 stocks and 2 benchmark ETFs (SPY, XFN.TO) flow through bronze → silver → gold Delta tables in Unity Catalog. **Agno** toolkits collect daily company news, and an Agno agent scores it into point-in-time sentiment features (R9 resolved in E1-S6; Databricks `ai_query` is only a contingency). Prophet, a Prophet + sentiment challenger, and baseline forecasts feed a mean–variance optimizer that runs for three risk levels (`conservative`, `balanced`, `aggressive`). A whole-share paper-trading ledger is compared against buy-and-hold benchmarks, and results are served in a Streamlit Databricks App. Code is written in a local IDE and deployed only through **Databricks Declarative Automation Bundles** and **GitHub Actions**.
+This is a year-long learning project that builds an end-to-end stock forecasting and portfolio optimization platform on **Databricks Free Edition**. Daily prices for 8 stocks and 2 benchmark ETFs (SPY, XFN.TO) flow through bronze → silver → gold Delta tables in Unity Catalog. **Agno** toolkits collect daily company news, and an agent scores it into point-in-time sentiment features — an Agno agent by default, or Databricks `ai_query` as a fallback if the Agno agent can't reliably call the configured model (R9). Prophet, a Prophet + sentiment challenger, and baseline forecasts feed a mean–variance optimizer that runs for three risk levels (`conservative`, `balanced`, `aggressive`). A whole-share paper-trading ledger is compared against buy-and-hold benchmarks, and results are served in a Streamlit Databricks App. Code is written in a local IDE and deployed only through **Databricks Declarative Automation Bundles** and **GitHub Actions**.
 
 The goal is learning, so when helping, explain *why* briefly and prefer idiomatic Databricks patterns over shortcuts.
 
@@ -13,33 +13,31 @@ The goal is learning, so when helping, explain *why* briefly and prefer idiomati
 - `docs/design-plan.md` covers architecture, table schemas, job graphs, and decisions. **Read the relevant section before changing behavior.**
 - `docs/build-plan.md` holds the epics, stories, and acceptance criteria. Work is done one story at a time; the branch name is the story ID (e.g. `e5-s2-silver-merge`).
 - `docs/decisions/` holds ADRs. Add one when making a decision the design plan doesn't cover.
-- `docs/design-plan.md` §17.2 lists **open items (O12–O18)**, each with a "decide by" story. Don't decide one silently in code: raise it, and record the outcome in §17.2 (plus an ADR if it's a real fork).
-- `docs/story_review_checklist.md` is run at the start of every story.
-- `archive/` (repo root) contains superseded docs and old job YAMLs. **Never use them as a reference**; they contain Airflow designs and outdated table names.
+- `docs/archive/` contains superseded docs. **Never use them as a reference**; they contain Airflow designs and outdated table names.
 
 ## Hard rules
 
 1. **No Airflow, no external schedulers.** All orchestration is Lakeflow Jobs defined in `resources/*.job.yml`.
-2. **No hardcoded catalogs, schemas, tickers, dates, or parameters.** Table locations come from job parameters through `RunContext` and `tables.py`. Business values come from `configs/*.yml`. Runtime values (`as_of_date`, `mode`, `run_id`, `risk_level`, …) come from job or task parameters, parsed into `RunContext`; the full list is the runtime-parameter table in design-plan §7. `run_id` is passed as `{{job.run_id}}` in task parameters, never as an overridable job parameter.
+2. **No hardcoded catalogs, schemas, tickers, dates, or parameters.** Table locations come from job parameters through `RunContext` and `tables.py`. Business values come from `config/*.yml`. Runtime values (`as_of_date`, `mode`, `risk_level`) come from job parameters.
 3. **No look-ahead.** Every date-keyed read goes through `tables.read(..., as_of_date=...)`. Never read the latest data inside modeling, optimization, or ledger logic without an `as_of_date` bound.
 4. **Idempotent tasks.** Bronze is append-only; Silver and Gold are written with MERGE or replace-by-key. Re-running a task for the same `as_of_date` must not change results or create duplicates.
-5. **Pure core, Spark at the edges.** Business logic in `src/stockopt/**` takes and returns pandas or NumPy objects and must not import `pyspark`. Only `tables.py` and `entrypoints.py` touch Spark. Every job task is a `python_wheel_task`: a function in `entrypoints.py` registered in `[project.scripts]` (D8, D13); no `spark_python_task` scripts.
+5. **Pure core, Spark at the edges.** Business logic in `src/stockopt/**` takes and returns pandas or NumPy objects and must not import `pyspark`. Only `tables.py` and `entrypoints.py` touch Spark.
 6. **Never deploy to `prod` locally.** Local commands use `-t dev`. `prod` is deployed only by `.github/workflows/deploy.yml`.
 7. **Don't edit generated or hidden state:** `.databricks/`, `dist/`, `uv.lock` (except via `uv`).
 8. **Trading-day correctness:** never forward-fill or zero-fill non-trading days. Use `calendars.py` for sessions (`XNYS`, `XTSE`). Never use `freq="D"` future dates for forecasts.
 9. **Config changes go through PR** like code. Validate them with `load_config()` and tests.
 10. **Notebooks are for exploration only.** Jobs never call notebooks. Move anything reusable into `src/stockopt/`.
-11. **Agents produce data, not decisions.** News collection always uses Agno toolkits. Scoring uses an Agno `Agent` on plain Python article data (don't hand Agno's built-in toolkits to an agent on a Databricks model; R9). `ai_query` is a contingency only. Output must use a pydantic schema, be validated, and be stored with `model_name` and `prompt_version`. Forecasts, allocations, and trades are deterministic code.
+11. **Agents produce data, not decisions.** News collection always uses Agno toolkits. Scoring uses an Agno `Agent`, or Databricks `ai_query` as a fallback if the Agno agent can't reliably call the configured model (R9). Either way, output must use a pydantic schema, be validated, and be stored with `model_name` and `prompt_version`. Forecasts, allocations, and trades are deterministic code.
 12. **No LLM in the price path.** Prices come only from the yfinance adapter in `ingestion/yahoo.py`.
 13. **Prompts are versioned files** in `src/stockopt/agents/prompts/`. Never edit a prompt in place: create a new version, run the eval (E13-S4), then switch `sentiment.yml`.
-14. **News timing goes through `calendars.effective_session_date()`**, which uses the exchange calendar's real close time (including early closes), never a hardcoded 16:00 ET. Store timestamps in UTC; never assign news to a session by calendar date alone.
+14. **News timing goes through `effective_session_date()`.** Store timestamps in UTC; never assign news to a session by calendar date alone.
 
 ## Stack
 
 - Python (pinned to match the serverless environment; see `pyproject.toml`). Local dev uses two **conda** envs (`stockopt_daily`, `stockopt_db_env`) with `pip install -e`; CI uses **uv** against the same `pyproject.toml` extra 'project.optional-dependencies'.
 - Databricks Free Edition: serverless jobs, Unity Catalog, MLflow, Databricks Apps
-- Libraries: pandas, numpy, scipy, prophet, yfinance, pandas_market_calendars, pydantic, mlflow, agno (plus its news toolkit dependencies).
-- LLM: Databricks Foundation Model endpoint or external provider (see `configs/sentiment.yml` and the O10 ADR); keys live only in a Databricks secret scope
+- Libraries: pandas, numpy, scipy, prophet, yfinance, pandas_market_calendars, pydantic, mlflow, agno (plus its news toolkit dependencies). Sentiment scoring may fall back to Databricks `ai_query` (no extra library — built into SQL/PySpark) if the Agno agent path doesn't work reliably (R9).
+- LLM: Databricks Foundation Model endpoint or external provider (see `config/sentiment.yml` and the ADR); keys live only in a Databricks secret scope
 - Testing: pytest (unit), Databricks Connect (integration)
 - Lint/format: ruff
 - CI/CD: GitHub Actions with the Databricks CLI
@@ -48,24 +46,20 @@ The goal is learning, so when helping, explain *why* briefly and prefer idiomati
 
 ```text
 databricks.yml        bundle root: variables, targets (dev, prod), artifacts
-pyproject.toml        wheel build; [project.scripts] = one entry point per job task
 resources/            jobs, schemas, app resources
-configs/              base, data, forecasting, allocation, capital, sentiment YAML (exactly six files)
+configs/               base, data, forecasting, allocation, capital, sentiment YAML
 src/stockopt/
-  runtime.py          RunContext + parse_args (shared plumbing, no Spark)
-  entrypoints.py      one function per job task, each registered in [project.scripts]
   config.py           pydantic config models + load_config + config_hash
   tables.py           table refs, schemas, read/append/merge helpers
-  calendars.py        exchange sessions, session close, effective_session_date, rebalance-day helpers
+  calendars.py        exchange sessions and rebalance-day helpers
   ingestion/          yahoo.py (prices, deterministic) + news.py (Agno toolkits)
-  agents/             Agno sentiment agent, output schemas, prompts/, eval.py
+  agents/             Agno agent or ai_query scorer (R9), output schemas, prompts/, eval.py
   quality/ features/ forecasting/ optimization/ ledger/ evaluation/
+  entrypoints.py      one function per job task (wheel entry points)
 app/                  Streamlit Databricks App (reads serving.* only)
-notebooks/            exploration only; jobs never call them
 tests/unit/           pure-Python tests (run in CI)
 tests/integration/    Databricks Connect tests (local, dev catalog)
-docs/                 design-plan, build-plan, decisions/, story_review_checklist.md
-archive/, scratch/    gitignored: superseded docs, local spikes (never a reference)
+docs/                 design-plan, build-plan, decisions, archive
 ```
 
 
@@ -137,7 +131,7 @@ databricks bundle summary -t dev
 | bronze | `prices_daily`, `news_articles` |
 | silver | `prices_daily_valid`, `prices_daily_rejected`, `data_quality_metrics`, `returns_daily`, `news_sentiment`, `sentiment_daily` |
 | gold | `forecasts`, `forecast_metrics`, `target_allocations`, `allocation_decision_log`, `portfolio_ledger`, `portfolio_valuation_daily`, `performance_comparison` |
-| serving | `v_portfolio_performance`, `v_current_allocations`, `v_forecast_quality`, `v_performance_summary`, `v_news_sentiment`, `v_data_quality` |
+| serving | `v_portfolio_performance`, `v_current_allocations`, `v_forecast_quality`, `v_performance_summary`, `v_news_sentiment` |
 
 Catalog is `stock_dev` or `stock_prod` per bundle target. Portfolio IDs are `strategy_<risk_level>` and `benchmark_<etf>`.
 
@@ -200,7 +194,7 @@ def get_billing_summary(self, customer_id: str) -> str:
 ## Testing expectations
 
 - Every pure function gets unit tests, including edge cases: empty input, a single ticker, holidays, mixed XNYS/XTSE dates.
-- Unit tests must not need network, Spark, Databricks, or an LLM. Mock yfinance, the news toolkits, and the sentiment scorer's Agno model (use fixed structured outputs).
+- Unit tests must not need network, Spark, Databricks, or an LLM. Mock yfinance, the news toolkits, and the sentiment scorer — the Agno model or the `ai_query` call (use fixed structured outputs either way).
 - Prompt or model changes require running the agent eval (`agents/eval.py`) and logging the results to MLflow.
 - Integration tests write only to `stock_dev` and clean up temporary tables.
 - A story is done only when it meets the Definition of Done in `docs/build-plan.md`.
