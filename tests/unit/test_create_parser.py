@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from stockopt.entrypoints import RunContext, create_args, parse_args
+from stockopt.runtime import RunContext, create_args, parse_args
 
 
 def test_as_of_date_param():
