@@ -47,7 +47,7 @@ The goal is learning, so when helping, explain *why* briefly and prefer idiomati
 ```text
 databricks.yml        bundle root: variables, targets (dev, prod), artifacts
 resources/            jobs, schemas, app resources
-config/               base, data, forecasting, allocation, capital, sentiment YAML
+configs/               base, data, forecasting, allocation, capital, sentiment YAML
 src/stockopt/
   config.py           pydantic config models + load_config + config_hash
   tables.py           table refs, schemas, read/append/merge helpers
