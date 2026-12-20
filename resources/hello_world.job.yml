@@ -14,7 +14,7 @@ resources:
         - name: mode
           default: incremental
         - name: config_dir
-          default: "${workspace.file_path}/config"
+          default: "${workspace.file_path}/configs"
         - name: catalog
           default: "${var.catalog}"
         - name: schema_bronze
@@ -51,17 +51,4 @@ resources:
               - "--schema_serving"
               - "{{job.parameters.schema_serving}}"
 
-        - task_key: dab-hello-world-nb
-          environment_key: default
-          notebook_task:
-            notebook_path: ../notebooks/hello_world_job_nb.ipynb
-            base_parameters: 
-              as_of_date: "{{job.parameters.as_of_date}}"
-              mode: "{{job.parameters.mode}}"
-              config_dir: "{{job.parameters.config_dir}}"
-              catalog: "{{job.parameters.catalog}}"
-              schema_bronze: "{{job.parameters.schema_bronze}}"
-              schema_silver: "{{job.parameters.schema_silver}}"
-              schema_gold: "{{job.parameters.schema_gold}}"
-              schema_serving: "{{job.parameters.schema_serving}}"
             
