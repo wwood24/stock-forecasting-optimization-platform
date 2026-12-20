@@ -27,8 +27,8 @@ jobs:
           - name: Pytest coverage commment
             uses: MishaKav/pytest-coverage-comment@a1fe18e2b00c64a765568e2edb9f1706eb8fc88b # v1.1.51
             with:
-              pytest-coverage-path: .pytest-coverage.txt
-              junitxml-path: .pytest.xml
+              pytest-coverage-path: pytest-coverage.txt
+              junitxml-path: pytest.xml
           - name: Install Databricks CLI
             uses: databricks/setup-cli@main
           - name: Validate Bundle
