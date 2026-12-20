@@ -19,6 +19,9 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+
+## [Released]
+
 ## 2026-12-19 SFP-62-E2-S5 Entry-Point Refactor
 
 Clean up the *stockopt* package so that *entrypoint.py* is now a true entrypoint to the package.
@@ -35,8 +38,6 @@ Clean up the *stockopt* package so that *entrypoint.py* is now a true entrypoint
 
 ### Removed
 - removed the **script** folder as no longer required as all entrypoint functions for our jobs will be developed and called from *entrypoints*
-
-## [Released]
 
 ## 2026-12-17 SFP-15-E2-S4 CD Workflow
 

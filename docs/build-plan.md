@@ -103,6 +103,27 @@ As the project owner, I want each key decision recorded with its reasoning so th
 - 10 ADRs exist.
 - Every open item is marked either "confirmed default" or "changed to X" in the design plan.
 
+### E0-S3 Story Checklist
+As the project owner, I want a checklist to review at the start of do a story/epic to review what the story/epic is asking to be done to make sure its consistant and sound and if not make any changes prior to proceeding.
+
+- [x] create `docs/story_review_checklist.md`
+
+**AC**
+- A completed story_review_checlist file
+
+### E0-S4 Plan reconciliation — In Progress
+As the project owner, I want the design plan and build plan to agree with each other and with the code so that I stop building on contradictions.
+
+- [x] Review E3–E13 against the design plan; record decided fixes in both docs and undecided ones as open items O12–O18 (§17.2)
+- [x] ADRs for D11 (inception date) and D12 (sector caps)
+- [ ] ADR for O10 / R9 (LLM choice and the Agno agent finding from E1-S6), which E1-S6 asked for
+- [x] Update `CLAUDE.md` to match: `configs/` (not `config/`), 9 stocks, `v_data_quality` view, R9 resolved (Agno agent; `ai_query` only as contingency), archive location
+- [ ] Add a one-line "Open questions" note to each Jira story affected by O12–O18
+
+**AC**
+- No contradiction between the design plan, the build plan, and `CLAUDE.md` for anything decided.
+- Every undecided item has an O-number and a "decide by" story.
+
 ---
 
 ## E1 — Workspace and local development environment · Q1
@@ -208,14 +229,14 @@ As a developer, I want a standard way for tasks to receive parameters so that ev
 
 - [x] `entrypoints.py`: a shared `parse_args()` for `--as_of_date`, `--mode`, `--config_dir`, `--catalog`, and `--schema_*`, returning a typed `RunContext`
 - [x] Register entry points in `pyproject.toml` `[project.scripts]`
-- [x] Job-level parameters in `hello_job`: `as_of_date` default `{{job.start_time.iso_date}}`, `config_dir` = `${workspace.file_path}/config`
+- [x] Job-level parameters in `hello_job`: `as_of_date` default `{{job.start_time.iso_date}}`, `config_dir` = `${workspace.file_path}/configs` (the hello job still points at `/config`; fixed in E2-S5)
 - [x] Unit test for `parse_args`
 
 **AC**
 - A manual run with an overridden `as_of_date` prints that date.
 - A default run prints the run start date.
 
-### E2-S3 CI workflow — In Progress
+### E2-S3 CI workflow — Done
 As a developer, I want every PR checked automatically so that broken code never reaches main.
 
 - [x] Add `.github/workflows/ci.yml` (§14): uv setup, ruff, unit tests, `databricks/setup-cli`, `bundle validate -t prod`
@@ -227,17 +248,35 @@ As a developer, I want every PR checked automatically so that broken code never 
 - A PR with a lint error is blocked.
 - A clean PR shows green.
 
-### E2-S4 CD workflow — TODO
+### E2-S4 CD workflow — Done
 As a developer, I want merges to main to deploy to prod so that prod always equals main.
 
-- [ ] Add `.github/workflows/deploy.yml` on push to `main`: tests then `databricks bundle deploy -t prod`
-- [ ] Create GitHub Environment `prod` with yourself as required reviewer; reference it from the job
-- [ ] Try to create a service principal with OAuth secret; if Free Edition supports it, switch secrets and document; otherwise document the PAT limitation
+- [x] Add `.github/workflows/deploy.yml` on push to `main`: tests then `databricks bundle deploy -t prod`
+- [x] Create GitHub Environment `prod` with yourself as required reviewer; reference it from the job
+- [x] Try to create a service principal with OAuth secret; if Free Edition supports it, switch secrets and document; otherwise document the PAT limitation
 
 **AC**
 - Merging a PR deploys to prod after approval.
 - The prod job has no `[dev]` prefix and runs as the configured identity.
 - The deploy log shows the git SHA.
+
+### E2-S5 Entry-point layout refactor — TODO
+As a developer, I want job entry points laid out the way the design intends so that every later story adds tasks the same way.
+
+E2-S2 put the shared plumbing in `entrypoints.py` and the first task in `scripts/`. The design (§6, D8) intends the opposite: `entrypoints.py` holds one function per job task, each registered in `[project.scripts]`.
+
+- [ ] Move `RunContext`, `create_args`, `parse_args` and `validate_date` from `entrypoints.py` to `runtime.py`; update imports and `tests/unit/test_create_parser.py`
+- [ ] Move `hello_world` from `scripts/hello_world_job.py` into `entrypoints.py`; delete the `scripts/` package
+- [ ] Update `[project.scripts]` to point at `stockopt.entrypoints:hello_world`, and the hello job YAML's `entry_point` if the name changes
+- [ ] Remove the `notebook_task` from the hello job (hard rule 10: jobs never call notebooks)
+- [ ] Fix the hello job's `config_dir` default to `${workspace.file_path}/configs` (moved here from E3-S1, since this story already edits that file)
+- [ ] Add a unit test that every `[project.scripts]` target in `pyproject.toml` imports and is callable, so a typo fails in CI rather than in a job run
+- [ ] ADRs: add the rejected `spark_python_task` alternative to D8's Context; write D13 (entry-point layout: single `entrypoints.py` vs a `jobs/` subpackage vs `scripts/`)
+
+**AC**
+- `databricks bundle deploy -t dev && databricks bundle run hello-world-job -t dev` succeeds and prints the overridden `as_of_date`.
+- `src/stockopt/scripts/` no longer exists, and no job task is a `notebook_task`.
+- CI passes, and the merge deploys to prod through `deploy.yml`.
 
 ---
 
@@ -249,21 +288,29 @@ As a developer, I want merges to main to deploy to prod so that prod always equa
 ### E3-S1 Reconcile existing YAML — TODO
 As a developer, I want my existing config files aligned to the contract so that there is one config shape.
 
-- [ ] Map your current `base.yml`, `environment.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml` (and `runtime.yml` if it exists) to the §7 shapes
-- [ ] Split `environment.yml`: data window → `data.yml`; environment-specific values → bundle variables; `run_id` → `{{job.run_id}}`
-- [ ] Restructure `allocation.yml` to `risk_levels: {level: {risk_aversion, max_asset_weight, sector_caps}}`
+- [ ] Map your current `base.yml`, `environment.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml` (and `runtime.yml` if it exists) to the §7 shapes using the §7 reconciling rule: every old key is moved, deleted (name the rule or decision), or deliberately added to §7
+- [ ] Create the two new files, `data.yml` and `sentiment.yml` (model endpoint from the E1-S6 finding)
+- [ ] Split `environment.yml` and delete it: data window → `data.yml`; environment-specific values → bundle variables; `run_id` is a runtime value, not config (§7 runtime parameters; wired into `RunContext` in E4-S3)
+- [ ] Rename `balance` → `balanced` everywhere
+- [ ] Restructure `allocation.yml` to `risk_levels: {level: {risk_aversion, max_asset_weight, sector_caps}}` with caps that add up to more than 1 per level (D12); pick the values (O18)
+- [ ] Remove keys that conflict with decisions: `benchmark_capital_split` (O5), fractional shares and transaction cost (C1, C2), `minimum_assets_held` (D12 already guarantees one stock per sector), the single `portfolio.risk_level` (D6), `execution.environment`
+- [ ] `base.yml` universe as one record per ticker with `sector` and `exchange` (9 stocks, O1); `inception_date: 2024-12-31` (D11); `min_history_days` only in `data.yml`
 
 **AC**
-- `config/` contains exactly the five files from §6.
-- No value in `config/` differs between dev and prod.
+- `configs/` contains exactly the six files from §6.
+- No value in `configs/` differs between dev and prod.
+- The PR description has the mapping table: old key → new file and key, or "deleted because …".
 
 ### E3-S2 Typed loader with validation — TODO
 As a developer, I want config validated at task start so that bad config fails before touching data.
 
+- [ ] Add `pydantic` and `pyyaml` to `pyproject.toml` dependencies
 - [ ] `config.py`: pydantic models per file, plus `load_config(config_dir) -> ProjectConfig`
-- [ ] Cross-file validators: sectors in `sector_caps` cover every universe sector; risk levels are exactly the three; weights in (0, 1]; benchmark tickers are not in the universe; exchanges ∈ {XNYS, XTSE}
-- [ ] Add `config_hash()` (stable hash for the decision log)
+- [ ] Cross-file validators: sectors in `sector_caps` cover every universe sector; risk levels are exactly the three; weights in (0, 1]; benchmark tickers are not in the universe; exchanges ∈ {XNYS, XTSE}; caps feasible with slack per D12 (Σ over sectors of min(cap, n × `max_asset_weight`) > 1)
+- [ ] Add `config_hash()` (stable hash for the decision log). Open question: hash the raw file bytes or the validated model? They differ when only a comment or whitespace changes
 - [ ] Unit tests: one valid fixture and one invalid fixture per rule
+- Note: pydantic errors don't know which file a value came from, and cross-file validators don't belong to one file. Design how the loader adds that context to meet the AC.
+- Note: the `inception_date` rebalance-day validator needs `calendars.py`, so it lives in E3-S3.
 
 **AC**
 - Every invalid fixture raises a clear `ValidationError` naming the file and field.
@@ -273,12 +320,16 @@ As a developer, I want config validated at task start so that bad config fails b
 As a developer, I want trading-day helpers so that weekends, holidays, and mixed exchanges are handled in one place (C5, C6).
 
 - [ ] Add `pandas_market_calendars` (or `exchange_calendars`) as a dependency
-- [ ] `calendars.py`: `sessions(exchange, start, end)`, `is_session(exchange, date)`, `next_sessions(exchange, date, n)`, `is_last_session_of_month(exchange, date)`
-- [ ] Unit tests covering Canada Day, US Thanksgiving, and Good Friday
+- [ ] `calendars.py`: `sessions(exchange, start, end)`, `is_session(exchange, date)`, `next_sessions(exchange, date, n)`, `is_last_session_of_month(exchange, date)`, `session_close(exchange, date)` (UTC timestamp, including early closes)
+- [ ] `effective_session_date(published_at, exchange)` per C8 lives here (moved from E13-S3 so the news stories can use it, and so the close time comes from the calendar rather than a hardcoded 16:00 ET)
+- [ ] Config validator: `inception_date` satisfies `rebalance_rule` on `primary_calendar` (D11)
+- [ ] Unit tests covering Canada Day, US Thanksgiving, the day after US Thanksgiving (13:00 ET close), and Good Friday
+- [ ] Unit tests for `effective_session_date`: an article at 15:59 ET vs 16:01 ET; an article at 13:30 ET on an early-close day; a Friday-evening article; a Canada Day article for an XTSE ticker
 
 **AC**
 - July 1 is a session on XNYS and not on XTSE in a non-weekend year.
 - `next_sessions` skips weekends and holidays.
+- 2024-12-31 passes the inception validator; 2025-01-02 fails it.
 
 ---
 
@@ -290,6 +341,7 @@ As a developer, I want trading-day helpers so that weekends, holidays, and mixed
 ### E4-S1 Yahoo adapter — TODO
 As a developer, I want a thin source adapter so that the data source can be swapped (R5).
 
+- [ ] Define the Bronze prices schema constant in `tables.py` here (E4-S2 adds the read/write helpers), since this story's AC checks against it
 - [ ] `ingestion/yahoo.py`: `fetch_prices(tickers, start, end) -> pd.DataFrame` in the Bronze column shape; retries with backoff; `auto_adjust=False` so both `close` and `adj_close` are kept
 - [ ] Unit tests with a mocked yfinance response, including an empty response and a missing ticker
 
@@ -300,7 +352,8 @@ As a developer, I want a thin source adapter so that the data source can be swap
 ### E4-S2 Table helpers — TODO
 As a developer, I want central table read/write helpers so that names, schemas, and `as_of_date` filtering are enforced in one place.
 
-- [ ] `tables.py`: `TableRef` built from `RunContext`; schema definitions per table; `append()`, `merge(keys)`, `read(as_of_date=...)` that always applies `trade_date <= as_of_date`
+- [ ] `tables.py`: `TableRef` built from `RunContext`; schema definitions per table, each naming its date column (`trade_date`, `as_of_date`, `event_date`, `valuation_date`, `effective_session_date`); `append()`, `merge(keys)`, `read(as_of_date=...)` that always applies `<date column> <= as_of_date`
+- [ ] Decide O16 (who creates tables and how schemas evolve) before writing the helpers
 - [ ] Integration test: create a temp table in `stock_dev`, then append, merge twice, and assert no duplicates
 
 **AC**
@@ -310,12 +363,14 @@ As a developer, I want central table read/write helpers so that names, schemas, 
 ### E4-S3 Ingestion task and daily job — TODO
 As a developer, I want a scheduled job that ingests incremental and full history so that data arrives without manual work.
 
-- [ ] `ingest_prices` entry point: `incremental` (from `max(trade_date) − fetch_overlap_days`) and `full_refresh` (from `history_start_date`); skip on non-session days; add metadata columns
+- [ ] Decide O12 (`RunContext` shape), then add `run_id`, passed as `--run_id {{job.run_id}}` in each task's parameters (not a job parameter)
+- [ ] `ingest_prices` entry point: `incremental` (from `max(trade_date) − fetch_overlap_days`; falls back to `full_refresh` when the table is empty) and `full_refresh` (from `history_start_date`); skip only on days that are not a session on any universe exchange; add metadata columns
 - [ ] `resources/daily_market_data.job.yml` with only `ingest_prices` for now; schedule `0 0 18 ? * MON-FRI` America/Toronto; retries 2; failure email
 - [ ] Run `full_refresh` in dev, then `incremental`
 
 **AC**
-- After `full_refresh`, every ticker has rows from `history_start_date`.
+- After `full_refresh`, every ticker has rows from `history_start_date`, or from its first trading day if it listed later.
+- A query of first `trade_date` per ticker confirms which ticker is youngest and that every ticker has at least `min_history_days` sessions by `inception_date` (D11).
 - An incremental run on a session day appends only the overlap window plus new days.
 - The schedule is paused in dev and active in prod.
 
@@ -342,15 +397,17 @@ As a developer, I want Silver updated incrementally so that I don't rebuild dail
 
 - [ ] `validate_prices` entry point: read new Bronze rows since the last Silver `source_ingested_at`; dedupe by latest `ingested_at` per key; apply rules; MERGE valid rows into `prices_daily_valid`; append rejected rows
 - [ ] Add `sector` from config
+- [ ] Decide O17 first: "append rejected rows" as written breaks idempotency (hard rule 4), so rejected rows need a key and a MERGE
 
 **AC**
-- Re-running for the same `as_of_date` changes nothing.
+- Re-running for the same `as_of_date` changes nothing, in both the valid and the rejected tables.
 - No duplicate `(ticker, trade_date)` exists.
 
 ### E5-S3 Job-level DQ checks and fail-fast — TODO
 As the system owner, I want the job to stop on bad data so that downstream models never train on garbage.
 
 - [ ] `quality/checks.py`: min history, uniqueness, missing sessions, reject rate (§8.2); each returns a metrics row
+- [ ] Add `max_reject_rate` to `data.yml` and §7 (no hardcoded 5%)
 - [ ] Write all checks to `silver.data_quality_metrics`; raise if any has `status = fail`
 - [ ] Wire `validate_prices` after `ingest_prices` in the daily job
 
@@ -370,7 +427,9 @@ As the system owner, I want the job to stop on bad data so that downstream model
 As a modeler, I want returns and rolling volatility so that the optimizer and diagnostics have inputs.
 
 - [ ] `features/returns.py`: simple and log returns per ticker on its own sessions; `vol_21d`, `vol_63d` annualized
-- [ ] `build_features` entry point: recompute for affected tickers over a lookback window and MERGE into `silver.returns_daily`
+- [ ] `build_features` entry point: recompute for affected tickers over a lookback window (at least the longest volatility window) and MERGE into `silver.returns_daily`
+- [ ] Volatility window lengths in config (add the key to §7)
+- [ ] Wire `build_features` after `validate_prices` in the daily job, so `returns_daily` stays current from Q2 onward
 - [ ] Unit tests with hand-computed values; first row return is null
 
 **AC**
@@ -399,7 +458,8 @@ As a modeler, I want naive and drift baselines so that every model has a bar to 
 
 - [ ] `forecasting/baselines.py`: `naive`, `drift` over `next_sessions(exchange, as_of_date, horizon)`
 - [ ] `forecast_baselines` entry point → MERGE into `gold.forecasts`
-- [ ] Create `resources/portfolio_rebalance.job.yml` with this task and parameter `as_of_date`
+- [ ] Create `resources/portfolio_rebalance.job.yml` with this task and parameters per §9.2: `as_of_date` defaults to `""` and the entry point raises if it is empty; plus `config_dir`, `catalog`, schemas
+- [ ] Decide O15 (log or price space for `yhat`) before writing the first forecast rows
 
 **AC**
 - Each stock has `horizon_trading_days` rows per model per `as_of_date`, with target dates on valid sessions only.
@@ -409,7 +469,8 @@ As a modeler, I want past forecasts scored against actuals so that I can see whe
 
 - [ ] `forecasting/metrics.py`: MAPE, sMAPE, MASE (vs naive), interval coverage
 - [ ] `evaluate_forecasts` entry point: score forecasts whose targets are ≤ `as_of_date`; compute `rot_flag` per §10
-- [ ] Unit tests: MASE of naive vs itself = 1; perfect forecast MAPE = 0
+- [ ] Decide O14 (MASE definition; interval coverage for baselines) and update §10
+- [ ] Unit tests: perfect forecast MAPE = 0; a MASE test that matches the O14 definition ("naive vs itself = 1" holds only for relative MAE against naive on the same window)
 
 **AC**
 - `gold.forecast_metrics` is populated for every model and ticker that has matured forecasts.
@@ -418,7 +479,7 @@ As a modeler, I want past forecasts scored against actuals so that I can see whe
 ### E7-S3 Prophet training and forecasting — TODO · Q3
 As a modeler, I want one Prophet model per stock forecasting log prices over trading days.
 
-- [ ] `forecasting/prophet_model.py`: train on `log(adj_close)` ≤ `as_of_date` using config params; predict on `next_sessions` dates; return `yhat` and intervals in price space
+- [ ] `forecasting/prophet_model.py`: train on `log(adj_close)` ≤ `as_of_date` using config params; predict on `next_sessions` dates; return `yhat` and intervals in the space chosen in O15
 - [ ] Unit test on a synthetic trend+seasonality series (small and fast)
 
 **AC**
@@ -428,13 +489,15 @@ As a modeler, I want one Prophet model per stock forecasting log prices over tra
 ### E7-S4 MLflow tracking and UC registry — TODO · Q3
 As an ML engineer, I want every model run tracked and versioned so that each forecast can be traced to the model that made it.
 
+- [ ] MLflow experiment per bundle target from a bundle variable or `experiments` resource (no hardcoded user path); verify on Free Edition
 - [ ] `forecast_prophet` entry point: one MLflow run per ticker (params, training window, metrics, `mlflow.prophet` model with signature and input example)
-- [ ] Register as `<catalog>.gold.prophet_<ticker>`; set alias `champion` on success
+- [ ] Register as `<catalog>.gold.prophet_<ticker_slug>` (`ticker_slug()` from §8.3: `PRL.TO` is not a valid UC name); set alias `champion` on success. Decide whether "champion = latest successful" is what you want
+- [ ] Check Free Edition limits on model versions (about one per ticker per rebalance in a backfill)
 - [ ] Write `mlflow_run_id` and `model_version` to `gold.forecasts`
 - [ ] Add the task in parallel with `forecast_baselines`, both feeding `evaluate_forecasts`
 
 **AC**
-- The UC Models UI shows 8 models with a `champion` alias.
+- The UC Models UI shows 9 models with a `champion` alias.
 - Any `gold.forecasts` row links to an MLflow run.
 - A failed ticker does not block the others (it's logged, and that ticker uses the baseline).
 
@@ -457,9 +520,9 @@ As the optimizer, I want an expected return per stock with automatic fallback so
 ### E8-S1 Optimizer — TODO
 As the strategy, I want mean–variance weights within sector and asset caps so that each risk level behaves differently.
 
-- [ ] `optimization/mean_variance.py`: SLSQP with the §11 constraints; Σ from `returns_matrix` scaled to horizon
-- [ ] Fallback chain: equal-weight projection → previous weights; return status and `binding_constraint` per asset
-- [ ] Unit tests: weights sum to 1; caps respected; higher λ gives lower portfolio variance; an infeasible config triggers the fallback
+- [ ] `optimization/mean_variance.py`: SLSQP with the §11 constraints (sector caps as upper limits adding up to more than 1, D12); Σ from `returns_matrix` scaled to horizon
+- [ ] Fallback chain: equal-weight projection (itself a small optimization problem) → previous weights; return status and `binding_constraint` per asset
+- [ ] Unit tests: weights sum to 1; caps respected; higher λ gives lower portfolio variance; an infeasible config triggers the fallback; when every Technology forecast is negative, the aggressive Technology weight is below its cap and other sectors absorb the difference (D12)
 
 **AC**
 - All tests pass.
@@ -477,7 +540,9 @@ As the ledger, I want trades in whole shares so that constraint C2 holds.
 ### E8-S3 Allocate-and-rebalance task with for-each — TODO
 As the system owner, I want all three risk levels simulated in parallel so that I can compare them (D6).
 
+- [ ] Add `risk_level` (validated against the config's `risk_levels` keys) and `git_sha` (`${bundle.git.commit}`) to `RunContext` per §7 runtime parameters
 - [ ] `allocate_and_rebalance` entry point taking `--risk_level`: optimizer → `gold.target_allocations`; trades → `gold.portfolio_ledger`; record → `gold.allocation_decision_log` (config hash, git SHA, model versions, fallback)
+- [ ] Day 0 (D11): with no prior ledger rows and `as_of_date == inception_date`, the strategy starts from `initial_capital` in cash (moved here from E9-S1, because the first rebalance needs it)
 - [ ] Add a `for_each_task` over `risk_levels` (concurrency 3) after `evaluate_forecasts`
 
 **AC**
@@ -494,8 +559,8 @@ As the system owner, I want all three risk levels simulated in parallel so that 
 ### E9-S1 Benchmark initialization — TODO
 As an evaluator, I want buy-and-hold benchmarks so that strategies have a fair comparison.
 
-- [ ] `ensure_benchmarks_initialized`: on the first run with `as_of_date ≥ inception_date`, buy whole shares of each benchmark with `initial_capital`; write `initial` ledger rows
-- [ ] Ensure strategies also start with `initial_capital` at inception
+- [ ] `ensure_benchmarks_initialized`: on the run where `as_of_date == inception_date` (D11), buy whole shares of each benchmark with `initial_capital`; write `initial` ledger rows
+- [ ] History guard (§9.2 Day 0): the day-0 run fails with a clear message if any universe ticker has fewer than `min_history_days` valid rows up to `inception_date`
 
 **AC**
 - Exactly one `initial` event per benchmark exists, no matter how many times the task runs.
@@ -504,8 +569,9 @@ As an evaluator, I want buy-and-hold benchmarks so that strategies have a fair c
 As an evaluator, I want daily portfolio values so that I can chart performance between rebalances.
 
 - [ ] `ledger/valuation.py`: positions as of each date (from ledger) × `adj_close` + cash; daily and cumulative returns; realized and unrealized PnL using average cost
-- [ ] `mark_to_market` entry point with optional `--start_date` for range recompute; replace-by-key writes
-- [ ] Unit tests on a 3-day hand-worked example including a rebalance
+- [ ] Decide O13 (which dates get a valuation across XNYS/XTSE holidays, and how that fits hard rule 8)
+- [ ] `mark_to_market` entry point with optional `--start_date` for range recompute (add `start_date` to `RunContext`); replace-by-key writes
+- [ ] Unit tests on a 3-day hand-worked example including a rebalance, plus a day when only one exchange is open
 
 **AC**
 - Values match the hand example.
@@ -514,7 +580,7 @@ As an evaluator, I want daily portfolio values so that I can chart performance b
 ### E9-S3 Wire the daily job end to end — TODO
 As the system owner, I want the daily job to trigger rebalances automatically on rebalance days.
 
-- [ ] Add tasks `build_features`, `check_rebalance_day` (sets task value), `is_rebalance_day` (`condition_task`), `run_portfolio_rebalance` (`run_job_task` passing `as_of_date`), `mark_to_market` (`run_if: NONE_FAILED`)
+- [ ] Add tasks `check_rebalance_day` (sets task value; `run_if: ALL_DONE` with the price-freshness check from §9.1.1; depends on `build_features` and, if E13-S3 is done, `build_sentiment_features`), `is_rebalance_day` (`condition_task`), `run_portfolio_rebalance` (`run_job_task` passing `as_of_date`), `mark_to_market` (`run_if: NONE_FAILED`). `build_features` is already wired by E6-S1
 - [ ] Test in dev by running with `as_of_date` set to a rebalance day and to a non-rebalance day
 
 **AC**
@@ -525,13 +591,13 @@ As the system owner, I want the daily job to trigger rebalances automatically on
 As the system owner, I want to simulate the strategy from inception to today so that I have history to evaluate before going forward live.
 
 - [ ] `list_rebalance_dates` entry point → task value JSON list
-- [ ] `resources/portfolio_backfill.job.yml`: for-each (concurrency 1) `run_job_task` → `portfolio_rebalance`, then `mark_to_market` over the range
+- [ ] `resources/portfolio_backfill.job.yml` with `start_date` / `end_date` parameters (a full backfill starts at `inception_date`): for-each (concurrency 1) `run_job_task` → `portfolio_rebalance`, then `mark_to_market` over the range. Verify on Free Edition that `for_each_task` can wrap a `run_job_task`
 - [ ] Run in dev on a 6-month window; then on the full range
 - [ ] Deliberately fail one iteration and recover with a repair run
 
 **AC**
 - Every rebalance date in range has ledger rows for all strategies.
-- Valuation is continuous with no gaps on sessions.
+- Valuation is continuous with no gaps on the sessions chosen in O13.
 - The repair run completes the remaining iterations.
 
 ---
@@ -553,7 +619,7 @@ As an evaluator, I want MTD, YTD, and since-inception returns vs each benchmark 
 ### E10-S2 Serving views — TODO
 As the app, I want stable views so that dashboard queries don't break when gold tables evolve.
 
-- [ ] `publish_serving` entry point: `CREATE OR REPLACE VIEW` for every §8.4 view
+- [ ] `publish_serving` entry point: `CREATE OR REPLACE VIEW` for every §8.4 view, including `v_data_quality` for the Data health page
 - [ ] Contract test: the column list of each view matches a checked-in spec
 
 **AC**
@@ -585,7 +651,7 @@ As a user, I want to compare strategies with benchmarks and inspect allocations 
 - [ ] Cache queries (`st.cache_data`, TTL 1 hour)
 
 **AC**
-- All four pages render from prod data.
+- All five pages (§13) render from prod data.
 - Changing the dropdown re-filters without running any job.
 
 ---
@@ -625,33 +691,36 @@ As a modeler, I want recent news per ticker collected daily so that sentiment hi
 
 **AC**
 - After a daily run, each universe ticker has its news rows (or a logged "no news").
-- Re-running doesn't create duplicate `article_id`s in Silver (dedupe happens downstream).
+- The same article fetched twice gets the same `article_id` (Bronze is append-only; dedupe is tested in E13-S2).
+- Until E9-S3 exists, `build_sentiment_features` (E13-S3) is the last task of its branch; nothing downstream depends on it yet.
 
 ### E13-S2 Sentiment agent with structured output (R9) — TODO · Q2
 As a modeler, I want each article scored consistently so that the scores can become features.
 
 - [ ] `agents/schemas.py`: pydantic `ArticleSentiment` (score, label, relevance, confidence, rationale)
 - [ ] `agents/prompts/sentiment_v1.md`: the scoring rubric (what counts as positive or negative *for this ticker*, how to rate relevance)
-- [ ] `agents/sentiment.py`: scorer per the E1-S6 finding (R9) — either an Agno `Agent` with the configured model, temperature 0, and the output schema, or a Databricks `ai_query` call with a structured `responseFormat`; batch scoring with retry; invalid outputs are logged and skipped
+- [ ] `agents/sentiment.py`: an Agno `Agent` with the configured model, temperature 0, and the output schema, scoring plain Python article data (R9 resolved in E1-S6; `ai_query` only as contingency); batch scoring with retry; invalid outputs are logged and skipped
+- [ ] Set `effective_session_date` with `calendars.effective_session_date()` (E3-S3)
 - [ ] `score_sentiment` entry point: score only articles not yet scored for the current `prompt_version`; MERGE into `silver.news_sentiment`
 - [ ] Unit tests with a mocked model/endpoint returning fixed outputs, including one invalid output
 
 **AC**
 - Every stored row passes schema validation and carries `model_name` and `prompt_version`, regardless of which scorer path was used.
 - Re-running the same day makes zero LLM calls.
+- Re-running doesn't create duplicate `(article_id, ticker, prompt_version)` rows in Silver.
 
 ### E13-S3 Daily sentiment features — TODO · Q2
 As a modeler, I want sentiment aligned to trading sessions without look-ahead so that it can be a model input.
 
-- [ ] `features/sentiment.py`: `effective_session_date(published_at, exchange)` per C8 (after 16:00 ET or on a non-session day → next session)
+- [ ] `features/sentiment.py`: uses `calendars.effective_session_date()` (built and tested in E3-S3)
 - [ ] Relevance-weighted daily mean, `article_count`, 3- and 7-session rolling means; no-news sessions → count 0, neutral 0
 - [ ] `build_sentiment_features` entry point → MERGE into `silver.sentiment_daily`
-- [ ] Wire the branch into the daily job; set `check_rebalance_day` to `run_if: ALL_DONE` and add its price-freshness check (§9.1.1)
+- [ ] Wire the branch into the daily job, parallel to the price branch. If `check_rebalance_day` already exists (E9-S3 done), make it depend on `build_sentiment_features`; otherwise E9-S3 does that
 - [ ] Add a coverage `warn` check to `silver.data_quality_metrics`
-- [ ] Unit tests: an article at 15:59 ET vs 16:01 ET; a Friday-evening article; a Canada Day article for an XTSE ticker
+- [ ] Unit tests: rolling windows over sessions; no-news sessions; relevance weighting (session-mapping tests live in E3-S3)
 
 **AC**
-- All session-mapping tests pass.
+- Feature values match a hand-worked example.
 - Making `score_sentiment` fail in dev still lets valuation run, and the run is marked failed with a notification.
 
 ### E13-S4 Agent evaluation and tracing — TODO · Q2
