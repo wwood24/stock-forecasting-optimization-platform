@@ -19,7 +19,22 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
-## SFP-14-E2-S3 CI Workflow
+## 2026-12-19 SFP-62-E2-S5 Entry-Point Refactor
+
+Clean up the *stockopt* package so that *entrypoint.py* is now a true entrypoint to the package.
+
+### Added
+
+- created **runtime.py** and moved everything from *entrypoints*
+
+
+### Updated
+- updated pyproject.toml to have the entrypoint hello work be the current entrypiont
+- updated ci.yml to now include pytest coverage report when running pytest which will now indicate if test pass plus give us an indicating of how much of our current test cover the package and will fail if under 85%
+- added community comment by **MishaKav/pytest-coverage-comment** that wil add comments to the PR for the review to see indicating the results of the pytest and coverage report.
+
+### Removed
+- removed the **script** folder as no longer required as all entrypoint functions for our jobs will be developed and called from *entrypoints*
 
 ## [Released]
 
