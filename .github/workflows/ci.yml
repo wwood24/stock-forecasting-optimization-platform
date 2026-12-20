@@ -23,7 +23,7 @@ jobs:
           - name: Formatting Check
             run: uv run ruff format --check .
           - name: Unit Testing Pytest with coverage
-            run: uv run pytest --junitxml=pytest.xml --cov-report=term --cov=src tests/unit | tee pytest-coverage.txt
+            run: uv run pytest --junitxml=pytest.xml --cov-report=term-missing --cov=src tests/unit | tee pytest-coverage.txt
           - name: Pytest coverage commment
             uses: MishaKav/pytest-coverage-comment@a1fe18e2b00c64a765568e2edb9f1706eb8fc88b # v1.1.51
             with:
