@@ -260,18 +260,18 @@ As a developer, I want merges to main to deploy to prod so that prod always equa
 - The prod job has no `[dev]` prefix and runs as the configured identity.
 - The deploy log shows the git SHA.
 
-### E2-S5 Entry-point layout refactor — TODO
+### E2-S5 Entry-point layout refactor — Done
 As a developer, I want job entry points laid out the way the design intends so that every later story adds tasks the same way.
 
 E2-S2 put the shared plumbing in `entrypoints.py` and the first task in `scripts/`. The design (§6, D8) intends the opposite: `entrypoints.py` holds one function per job task, each registered in `[project.scripts]`.
 
-- [ ] Move `RunContext`, `create_args`, `parse_args` and `validate_date` from `entrypoints.py` to `runtime.py`; update imports and `tests/unit/test_create_parser.py`
-- [ ] Move `hello_world` from `scripts/hello_world_job.py` into `entrypoints.py`; delete the `scripts/` package
-- [ ] Update `[project.scripts]` to point at `stockopt.entrypoints:hello_world`, and the hello job YAML's `entry_point` if the name changes
-- [ ] Remove the `notebook_task` from the hello job (hard rule 10: jobs never call notebooks)
-- [ ] Fix the hello job's `config_dir` default to `${workspace.file_path}/configs` (moved here from E3-S1, since this story already edits that file)
-- [ ] Add a unit test that every `[project.scripts]` target in `pyproject.toml` imports and is callable, so a typo fails in CI rather than in a job run
-- [ ] ADRs: add the rejected `spark_python_task` alternative to D8's Context; write D13 (entry-point layout: single `entrypoints.py` vs a `jobs/` subpackage vs `scripts/`)
+- [x] Move `RunContext`, `create_args`, `parse_args` and `validate_date` from `entrypoints.py` to `runtime.py`; update imports and `tests/unit/test_create_parser.py`
+- [x] Move `hello_world` from `scripts/hello_world_job.py` into `entrypoints.py`; delete the `scripts/` package
+- [x] Update `[project.scripts]` to point at `stockopt.entrypoints:hello_world`, and the hello job YAML's `entry_point` if the name changes
+- [x] Remove the `notebook_task` from the hello job (hard rule 10: jobs never call notebooks)
+- [x] Fix the hello job's `config_dir` default to `${workspace.file_path}/configs` (moved here from E3-S1, since this story already edits that file)
+- [x] Add a unit test that every `[project.scripts]` target in `pyproject.toml` imports and is callable, so a typo fails in CI rather than in a job run
+- [x] ADRs: add the rejected `spark_python_task` alternative to D8's Context; write D13 (entry-point layout: single `entrypoints.py` vs a `jobs/` subpackage vs `scripts/`)
 
 **AC**
 - `databricks bundle deploy -t dev && databricks bundle run hello-world-job -t dev` succeeds and prints the overridden `as_of_date`.
@@ -314,7 +314,7 @@ As a developer, I want config validated at task start so that bad config fails b
 
 **AC**
 - Every invalid fixture raises a clear `ValidationError` naming the file and field.
-- The real `config/` loads cleanly.
+- The real `configs/` loads cleanly.
 
 ### E3-S3 Calendar helpers — TODO
 As a developer, I want trading-day helpers so that weekends, holidays, and mixed exchanges are handled in one place (C5, C6).

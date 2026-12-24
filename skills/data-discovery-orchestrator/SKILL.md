@@ -1,0 +1,11 @@
+# data-discovery-orchestrator
+- Purpose: Proposes data sources, Unity Catalog mappings, calendars, and access patterns; seeds discovery templates.
+- When to use: Data layer design, UC access planning.
+- Inputs: base data config, universe specs, calendar rules.
+- Outputs: catalog/schema mappings, data discovery queries, provenance notes.
+- Core prompts:
+- "Propose data sources and map to UC schemas for tickers."
+- "Generate initial data-discovery queries for Bronze -> Silver."
+- Examples:
+- "Map AAPL to stock_dev.bronze.aapl and SPY to stock_dev.bronze.spy."
+- References: docs/design-plan.md, configs/base.yml.

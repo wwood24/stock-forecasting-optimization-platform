@@ -1,0 +1,11 @@
+# design-docs-generator
+- Purpose: Automate creation and maintenance of design documents, ADRs, and API surface notes from planning inputs.
+- When to use: Early design, architecture reviews, onboarding.
+- Inputs: design-plan/build-plan prompts, ADRs, architectural decisions.
+- Outputs: Markdown docs, ADR entries, design summaries, patch-ready diffs.
+- Core prompts:
+- "Generate ADR for [topic] with rationale and consequences."
+- "Summarize design decisions into docs/design-plan.md snapshot."
+- Examples:
+- "Create ADR D1 for data ingestion tier with rationale..."
+- References: docs/decisions, ADR format.

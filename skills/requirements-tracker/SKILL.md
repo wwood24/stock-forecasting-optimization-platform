@@ -1,0 +1,11 @@
+# requirements-tracker
+- Purpose: Capture, normalize, and track feature requirements, user stories, and acceptance criteria.
+- When to use: Backlog grooming, planning, design-to-implementation mapping.
+- Inputs: user stories, design-plan pointers, acceptance criteria.
+- Outputs: structured backlog items, traceability links to code/config.
+- Core prompts:
+- "Create a new user story for [epic] with AC: [AC]."
+- "Link story to config module [module]."
+- Examples:
+- "Add E4-S2: Table helpers with AC1-AC3."
+- References: build-plan.md, design-plan.md.
