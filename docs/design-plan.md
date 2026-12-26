@@ -218,13 +218,6 @@ covariance_lookback_days: 252
 # D12: sector_caps are upper limits (<=). Per risk level, sum over sectors of
 # min(cap, n_tickers_in_sector * max_asset_weight) must be > 1; the excess over 1 is
 # how much room forecasts have to change the sector mix. Values are placeholders (O18).
-benchmark_capital_split:
- - ticker: SPY
-   allocation_split: 0.70
- - ticker: XFN.TO
-   allocation_split: 0.30
-# that indicates for the benchmark 70% of the 100k goes into SPY while 30% goes into XFN.to
-
 # capital.yml
 initial_capital: 100000
 inception_date: "2024-12-31"        # day 0: first simulated rebalance; must be a rebalance day on primary_calendar (D11)

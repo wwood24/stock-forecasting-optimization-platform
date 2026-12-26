@@ -288,13 +288,13 @@ E2-S2 put the shared plumbing in `entrypoints.py` and the first task in `scripts
 ### E3-S1 Reconcile existing YAML — InProgress
 As a developer, I want my existing config files aligned to the contract so that there is one config shape.
 
-- [ ] Map your current `base.yml`, `environment.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml` (and `runtime.yml` if it exists) to the §7 shapes using the §7 reconciling rule: every old key is moved, deleted (name the rule or decision), or deliberately added to §7
-- [ ] Create the two new files, `data.yml` and `sentiment.yml` (model endpoint from the E1-S6 finding)
-- [ ] Split `environment.yml` and delete it: data window → `data.yml`; environment-specific values → bundle variables; `run_id` is a runtime value, not config (§7 runtime parameters; wired into `RunContext` in E4-S3)
-- [ ] Rename `balance` → `balanced` everywhere
-- [ ] Restructure `allocation.yml` to `risk_levels: {level: {risk_aversion, max_asset_weight, sector_caps}}` with caps that add up to more than 1 per level (D12); pick the values (O18)
-- [ ] Remove keys that conflict with decisions: `benchmark_capital_split` (O5), fractional shares and transaction cost (C1, C2), `minimum_assets_held` (D12 already guarantees one stock per sector), the single `portfolio.risk_level` (D6), `execution.environment`
-- [ ] `base.yml` universe as one record per ticker with `sector` and `exchange` (9 stocks, O1); `inception_date: 2024-12-31` (D11); `min_history_days` only in `data.yml`
+- [x] Map your current `base.yml`, `environment.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml` (and `runtime.yml` if it exists) to the §7 shapes using the §7 reconciling rule: every old key is moved, deleted (name the rule or decision), or deliberately added to §7
+- [x] Create the two new files, `data.yml` and `sentiment.yml` (model endpoint from the E1-S6 finding)
+- [x] Split `environment.yml` and delete it: data window → `data.yml`; environment-specific values → bundle variables; `run_id` is a runtime value, not config (§7 runtime parameters; wired into `RunContext` in E4-S3)
+- [x] Rename `balance` → `balanced` everywhere
+- [x] Restructure `allocation.yml` to `risk_levels: {level: {risk_aversion, max_asset_weight, sector_caps}}` with caps that add up to more than 1 per level (D12); pick the values (O18)
+- [x] Remove keys that conflict with decisions: `benchmark_capital_split` (O5), fractional shares and transaction cost (C1, C2), `minimum_assets_held` (D12 already guarantees one stock per sector), the single `portfolio.risk_level` (D6), `execution.environment`
+- [x] `base.yml` universe as one record per ticker with `sector` and `exchange` (9 stocks, O1); `inception_date: 2024-12-31` (D11); `min_history_days` only in `data.yml`
 
 **AC**
 - `configs/` contains exactly the six files from §6.

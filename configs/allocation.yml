@@ -1,8 +1,4 @@
 covariance_lookback_days: 252
-benchmark_capital_split:
- - {ticker: SPY,allocation_split: 0.70}
- - {ticker: XFN.TO, allocation_split: 0.30}
-
 risk_levels:
  conservative:
   risk_aversion: 10.0

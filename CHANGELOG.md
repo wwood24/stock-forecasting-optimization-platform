@@ -77,7 +77,6 @@ sentiment_agent = Agent(
 ### Allocation.yml
 
 - added the *covariance_lookback_days*
-- kept the *benchmark_capital_split*
 - removed *sector_caps*, *portfolio_contraints* as not part of the contracts
 - replaced those removed with *risk_levels* which is a nested dictionary with keys *conservative*, *balanced* and *aggressive* ensured for each risk levle the sector_caps add up to greater than 1 as per requirements.
 
@@ -158,7 +157,9 @@ Clean up the *stockopt* package so that *entrypoint.py* is now a true entrypoint
 ### Test
 
 - created unit test and an intergration test testing both *create_args* and *parse_args* to ensure the arugments pass testing and the return object from parse_args is RunContext object
-
+benchmark_capital_split:
+ - {ticker: SPY,allocation_split: 0.70}
+ - {ticker: XFN.TO, allocation_split: 0.30}
 ## 2026-12-06 SFP-12-E2-S1 Bundle skeleton with targets
 
 ### Added
