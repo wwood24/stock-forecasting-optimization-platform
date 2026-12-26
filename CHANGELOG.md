@@ -52,6 +52,28 @@ This is a new config doc which has the following key,values:
 - drop rebalancing section as *rebalance_days* moved to forecasting.yml and renamed as *horizon_trading_days*
 - moved the transaction, cash_management, portfolio_ledger, benchmark_ledger and simulation sections as not part of the contract for this project.
 
+### Sentiment.yml
+
+Created the sentiment config.  Now because we are on the free additional to have the agent work need to do the following:
+
+```python
+from databricks_openai import DatabricksOpenAI
+from agno.models.openai import OpenAIResponses
+
+client = DatabricksOpenAI(use_ai_gateway=True)
+creds = get_databricks_host_creds()
+
+sentiment_agent = Agent(
+        model=OpenAIResponses(
+            id='system.ai.gpt-oss-120b',
+            client=client
+        ),
+        description='You are a sentiment analysis agent.',
+        instructions='''As a sentiment analysis agent, you will be given a news article and you will return a sentiment analysis of the article. The sentiment analysis should have the following fields: sentiment, score, and reason. The sentiment should be one of 'positive', 'negative', or 'neutral'. The score should be between 0 and 100. The reason should be a short explanation of why the sentiment is what it is. Based only on the news article.''',
+        output_schema=SentimentAnalysis
+    )
+```
+
 
 ## [Released]
 
