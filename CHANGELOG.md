@@ -31,6 +31,14 @@ Clean up the *base.yml* config file removed all key values pairs and left with t
 - *benchmark*: which is a list of dictionaries for the 2 ETFs that will be used as a benchmark to compare universe returns to a buy and hold strategy
 - *primary_calendar*: set to the New York stock exchange as majority of assets are traded on that exchange.
 
+### Data.yml
+
+This is a new config doc which has the following key,values:
+
+- history_start_date = 2015-01-01
+- min_history_days = 756: this is take from **forecasting.yml**
+- fetch_overlap_days = 5:  re-fetch window to catch late corrections
+
 
 ## [Released]
 

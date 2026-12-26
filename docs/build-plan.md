@@ -285,7 +285,7 @@ E2-S2 put the shared plumbing in `entrypoints.py` and the first task in `scripts
 **Goal:** business parameters are typed, validated, and versioned (§7).
 **Learning focus:** feature/config contracts (AI Engineering).
 
-### E3-S1 Reconcile existing YAML — TODO
+### E3-S1 Reconcile existing YAML — InProgress
 As a developer, I want my existing config files aligned to the contract so that there is one config shape.
 
 - [ ] Map your current `base.yml`, `environment.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml` (and `runtime.yml` if it exists) to the §7 shapes using the §7 reconciling rule: every old key is moved, deleted (name the rule or decision), or deliberately added to §7
