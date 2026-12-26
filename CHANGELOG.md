@@ -19,6 +19,18 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-17-S3-S1 Reconcile Configs
+
+Here we reconcile the config contracts in the configs folder to section 7 of the build-plan.md
+
+### Base.yml
+
+Clean up the *base.yml* config file removed all key values pairs and left with the following three main keys:
+
+- *universe*: which is a list of dictionaries for the 9 stocks that will make up our universe of stocks to pick for our portfolio.
+- *benchmark*: which is a list of dictionaries for the 2 ETFs that will be used as a benchmark to compare universe returns to a buy and hold strategy
+- *primary_calendar*: set to the New York stock exchange as majority of assets are traded on that exchange.
+
 
 ## [Released]
 
