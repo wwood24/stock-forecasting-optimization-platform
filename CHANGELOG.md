@@ -46,6 +46,12 @@ This is a new config doc which has the following key,values:
 - added baselines section which has *naive* and *drift*
 - added the *rot* dict which has *mase_threshold*, *consective_periods* and *min_interval_coverage*
 
+### Capital.yml
+
+- added *rebalance_rule* which will be the last trading day of the month
+- drop rebalancing section as *rebalance_days* moved to forecasting.yml and renamed as *horizon_trading_days*
+- moved the transaction, cash_management, portfolio_ledger, benchmark_ledger and simulation sections as not part of the contract for this project.
+
 
 ## [Released]
 
