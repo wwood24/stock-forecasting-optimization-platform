@@ -1,14 +1,22 @@
-prophet_settings:
- growth:
- changepoint_prior_scale:
- changepoint_range:
- n_changepoints:
- seasonality_mode:
- seasonality_prior_scale:
- 
+horizon_trading_days: 21
+target: "log_adj_close"
 
+prophet:
+  growth:
+    - linear
+    - logistic
+  yearly_seasonality: true
+  weekly_seasonality: false
+  daily_seaonality: false
+  seasonality_mode: additive
+  interval_width: 0.8
+  changepoint_prior_scale: 0.05
 
-seasonality_assumption: additive
+baselines:
+  - naive
+  - drift
 
-
-minimum_trading_days: 756
+rot:
+  mase_threshold: 1.0
+  consecutive_periods: 2
+  min_interval_coverage: 0.6

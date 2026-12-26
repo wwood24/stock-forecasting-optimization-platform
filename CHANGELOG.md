@@ -39,6 +39,13 @@ This is a new config doc which has the following key,values:
 - min_history_days = 756: this is take from **forecasting.yml**
 - fetch_overlap_days = 5:  re-fetch window to catch late corrections
 
+### Forecasting.yml
+
+- moved *minimum_trading_days* to **data.yml** and renamed it too *min_history_days*
+- replaced *prophet_settings* dict with *prophet* added the **growth** key so model training will determine which is best linear or logistic growth
+- added baselines section which has *naive* and *drift*
+- added the *rot* dict which has *mase_threshold*, *consective_periods* and *min_interval_coverage*
+
 
 ## [Released]
 
