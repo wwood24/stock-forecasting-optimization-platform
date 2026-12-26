@@ -74,6 +74,13 @@ sentiment_agent = Agent(
     )
 ```
 
+### Allocation.yml
+
+- added the *covariance_lookback_days*
+- kept the *benchmark_capital_split*
+- removed *sector_caps*, *portfolio_contraints* as not part of the contracts
+- replaced those removed with *risk_levels* which is a nested dictionary with keys *conservative*, *balanced* and *aggressive* ensured for each risk levle the sector_caps add up to greater than 1 as per requirements.
+
 
 ## [Released]
 
