@@ -1,30 +1,39 @@
-sector_caps:
-  aggressive:
-    Technology: 0.60
-    Financial: 0.25
-    Energy: 0.10
-    Healthcare: 0.05
-  balance:
-    Technology: 0.45
-    Financial: 0.25
-    Energy: 0.15
-    Healthcare: 0.15
-  conservative:
-    Technology: 0.25
-    Financial: 0.20
-    Energy: 0.15
-    Healthcare: 0.40
-
-data_requirements:
-  minimum_history_days: 756
-
-portfolio_contraints:
-  max_weight_asset: 0.20
-  minimum_assets_held: 5
-  
+covariance_lookback_days: 252
 benchmark_capital_split:
- sp500: 0.70
- canadian_banks: 0.30
+ - {ticker: SPY,allocation_split: 0.70}
+ - {ticker: XFN.TO, allocation_split: 0.30}
+
+risk_levels:
+ conservative:
+  risk_aversion: 10.0
+  max_asset_weight: 0.20
+  sector_caps:
+   Technology: 0.30
+   Financial: 0.40
+   Energy: 0.20
+   HealthCare: 0.55
+ balanced:
+  risk_aversion: 5.0
+  max_asset_weight: 0.25
+  sector_caps:
+   Technology: 0.30
+   Financial: 0.30
+   Energy: 0.30
+   HealthCare: 0.30
+ aggressive:
+  risk_aversion: 2.0
+  max_asset_weight: 0.35
+  sector_caps:
+   Technology: 0.60
+   Financial: 0.35
+   Energy: 0.45
+   HealthCare: 0.20
+
+
+
+
+
+
 
 
 
