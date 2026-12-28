@@ -204,7 +204,7 @@ fetch_overlap_days: 5               # re-fetch window to catch late corrections
 # forecasting.yml
 horizon_trading_days: 21            # ~1 month, matches rebalance cadence [ASSUMED]
 target: "log_adj_close"
-prophet: {yearly_seasonality: true, weekly_seasonality: false, daily_seasonality: false,
+prophet: {yearly_seasonality: true, weekly_seasonality: false, daily_seasonality: false,seasonality_mode: additive,
           changepoint_prior_scale: 0.05, interval_width: 0.8}
 baselines: ["naive", "drift"]
 rot: {mase_threshold: 1.0, consecutive_periods: 2, min_interval_coverage: 0.6}
@@ -227,7 +227,7 @@ rebalance_rule: "last_trading_day_of_month"
 news_sources: ["yfinance", "duckduckgo"]
 max_articles_per_ticker: 20
 lookback_hours: 48
-model: {provider: "databricks", endpoint: "<foundation-model-endpoint>", temperature: 0.0}  # O10
+model: {provider: "databricks", endpoint: "system.ai.gpt-oss-120b", temperature: 0.0}  # O10
 prompt_version: "v1"
 min_relevance: 0.3                  # articles below this don't count toward features
 rolling_windows: [3, 7]

@@ -3,13 +3,10 @@ news_sources:
   - duckduckgo
 max_articles_per_ticker: 20
 lookback_hours: 48
-agent_model:
-  model:
-    id: system.ai.gpt-oss-120b
-    client:
-      use_ai_gateway: true
-  endpoint: 
-  temperature: 0.0
+model:
+ provider: databricks
+ endpoint: system.ai.gpt-oss-120b
+ temperature: 0.0
 prompt_version: v1
 min_relevance: 0.3
 rolling_windows:

@@ -11,7 +11,7 @@ universe:
 
 benchmarks:
   - {ticker: "SPY", exchange: "XNYS", asset_type: "benchmark", name: "SPY_500"}
-  - {ticker: "XFN.TO", exchange: XTSE, asset_type: "benchmark", name: "XFN_ETF"}
+  - {ticker: "XFN.TO", exchange: "XTSE", asset_type: "benchmark", name: "XFN_ETF"}
 
 primary_calendar: "XNYS"
 

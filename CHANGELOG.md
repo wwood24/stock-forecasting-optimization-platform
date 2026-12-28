@@ -19,7 +19,7 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
-## SFP-17-S3-S1 Reconcile Configs
+## SFP-17-E3-S1 Reconcile Configs
 
 Here we reconcile the config contracts in the configs folder to section 7 of the build-plan.md
 

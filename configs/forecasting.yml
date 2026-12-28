@@ -2,12 +2,9 @@ horizon_trading_days: 21
 target: "log_adj_close"
 
 prophet:
-  growth:
-    - linear
-    - logistic
   yearly_seasonality: true
   weekly_seasonality: false
-  daily_seaonality: false
+  daily_seasonality: false
   seasonality_mode: additive
   interval_width: 0.8
   changepoint_prior_scale: 0.05
