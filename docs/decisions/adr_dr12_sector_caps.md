@@ -52,3 +52,8 @@ if one changes the max_asset_weight by 0.05 then nothing changes between effecti
 
 For forecasting the aggressive is the one they can move the most as tech can go between 0 and .60, financial can change between 0 and .35 energy can change between 0 and .45 and healthcare can change between 0 and .2. Conservative 3 of the 4 sectores cand change between .3 difference while balanced can only change the least .2 this makes the order incorrect as balanced should move somewhare between conservative and aggressive.
 
+1. each level except conservative health was choosen as the healthcare one is just arithmetic
+2. yes for the other 2 levels Tech max can be up to the max sector cap set for this sector. Plus each one the effective cap is less then N*max_asset_weight thus if the forecast is negative then it its effective cap will be lower and thus weights made up in the other sectors.
+3. Currently its based opn philsophy 2 but I want to use philsophy 1 thus I need to make some updates to the nubmers before closing O18 as need the cap changed on conserative healthcare so its not just a number that is never used and based on the variance balanced is has the least variance but need conserative to have the least variance.
+4. no I don't.
+
