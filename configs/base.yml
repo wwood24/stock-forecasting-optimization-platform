@@ -8,10 +8,7 @@ universe:
   - {ticker: "ENB.TO", sector: "Energy", exchange: "XTSE", asset_type: "stock"}
   - {ticker: "JNJ", sector: "HealthCare", exchange: "XNYS", asset_type: "stock"}
   - {ticker: "PFE", sector: "HealthCare", exchange: "XNYS", asset_type: "stock"}
-
 benchmarks:
   - {ticker: "SPY", exchange: "XNYS", asset_type: "benchmark", name: "SPY_500"}
   - {ticker: "XFN.TO", exchange: "XTSE", asset_type: "benchmark", name: "XFN_ETF"}
-
 primary_calendar: "XNYS"
-

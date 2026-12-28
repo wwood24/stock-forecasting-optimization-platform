@@ -17,4 +17,4 @@ The portfolilo will still stay full invested optimizer holds no cash.
 
 
 # Consequences
-- have the ability to lossen caps allows the optimizer to to foecase on the sector with the best forcast but give up control of the sector weights.
+- have the ability to lossen caps allows the optimizer to to foecast on the sector with the best forcast but give up control of the sector weights.
