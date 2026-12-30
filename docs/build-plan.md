@@ -700,6 +700,7 @@ As a modeler, I want each article scored consistently so that the scores can bec
 - [ ] `agents/schemas.py`: pydantic `ArticleSentiment` (score, label, relevance, confidence, rationale)
 - [ ] `agents/prompts/sentiment_v1.md`: the scoring rubric (what counts as positive or negative *for this ticker*, how to rate relevance)
 - [ ] `agents/sentiment.py`: an Agno `Agent` with the configured model, temperature 0, and the output schema, scoring plain Python article data (R9 resolved in E1-S6; `ai_query` only as contingency); batch scoring with retry; invalid outputs are logged and skipped
+    - the model to connect needs to use DatabricksOpenAI and set *use_ai_gateway* to true
 - [ ] Set `effective_session_date` with `calendars.effective_session_date()` (E3-S3)
 - [ ] `score_sentiment` entry point: score only articles not yet scored for the current `prompt_version`; MERGE into `silver.news_sentiment`
 - [ ] Unit tests with a mocked model/endpoint returning fixed outputs, including one invalid output

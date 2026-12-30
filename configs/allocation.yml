@@ -4,23 +4,23 @@ risk_levels:
     risk_aversion: 10.0
     max_asset_weight: 0.20
     sector_caps:
-      Technology: 0.30
-      Financial: 0.40
-      Energy: 0.20
-      HealthCare: 0.55
+      Technology: 0.20
+      Financial: 0.30
+      Energy: 0.35
+      HealthCare: 0.35
   balanced:
     risk_aversion: 5.0
-    max_asset_weight: 0.25
+    max_asset_weight: 0.30
     sector_caps:
-     Technology: 0.30
-     Financial: 0.30
-     Energy: 0.30
-     HealthCare: 0.30
+     Technology: 0.375
+     Financial: 0.375
+     Energy: 0.375
+     HealthCare: 0.375
   aggressive:
     risk_aversion: 2.0
-    max_asset_weight: 0.35
+    max_asset_weight: 0.40
     sector_caps:
-     Technology: 0.60
-     Financial: 0.35
-     Energy: 0.45
+     Technology: 0.75
+     Financial: 0.55
+     Energy: 0.30
      HealthCare: 0.20
