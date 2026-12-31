@@ -111,14 +111,14 @@ As the project owner, I want a checklist to review at the start of do a story/ep
 **AC**
 - A completed story_review_checlist file
 
-### E0-S4 Plan reconciliation — In Progress
+### E0-S4 Plan reconciliation — Done
 As the project owner, I want the design plan and build plan to agree with each other and with the code so that I stop building on contradictions.
 
 - [x] Review E3–E13 against the design plan; record decided fixes in both docs and undecided ones as open items O12–O18 (§17.2)
 - [x] ADRs for D11 (inception date) and D12 (sector caps)
-- [ ] ADR for O10 / R9 (LLM choice and the Agno agent finding from E1-S6), which E1-S6 asked for
+- [ x] ADR for O10 / R9 (LLM choice and the Agno agent finding from E1-S6), which E1-S6 asked for
 - [x] Update `CLAUDE.md` to match: `configs/` (not `config/`), 9 stocks, `v_data_quality` view, R9 resolved (Agno agent; `ai_query` only as contingency), archive location
-- [ ] Add a one-line "Open questions" note to each Jira story affected by O12–O18
+- [x] Add a one-line "Open questions" note to each Jira story affected by O12–O18
 
 **AC**
 - No contradiction between the design plan, the build plan, and `CLAUDE.md` for anything decided.
@@ -260,18 +260,18 @@ As a developer, I want merges to main to deploy to prod so that prod always equa
 - The prod job has no `[dev]` prefix and runs as the configured identity.
 - The deploy log shows the git SHA.
 
-### E2-S5 Entry-point layout refactor — TODO
+### E2-S5 Entry-point layout refactor — Done
 As a developer, I want job entry points laid out the way the design intends so that every later story adds tasks the same way.
 
 E2-S2 put the shared plumbing in `entrypoints.py` and the first task in `scripts/`. The design (§6, D8) intends the opposite: `entrypoints.py` holds one function per job task, each registered in `[project.scripts]`.
 
-- [ ] Move `RunContext`, `create_args`, `parse_args` and `validate_date` from `entrypoints.py` to `runtime.py`; update imports and `tests/unit/test_create_parser.py`
-- [ ] Move `hello_world` from `scripts/hello_world_job.py` into `entrypoints.py`; delete the `scripts/` package
-- [ ] Update `[project.scripts]` to point at `stockopt.entrypoints:hello_world`, and the hello job YAML's `entry_point` if the name changes
-- [ ] Remove the `notebook_task` from the hello job (hard rule 10: jobs never call notebooks)
-- [ ] Fix the hello job's `config_dir` default to `${workspace.file_path}/configs` (moved here from E3-S1, since this story already edits that file)
-- [ ] Add a unit test that every `[project.scripts]` target in `pyproject.toml` imports and is callable, so a typo fails in CI rather than in a job run
-- [ ] ADRs: add the rejected `spark_python_task` alternative to D8's Context; write D13 (entry-point layout: single `entrypoints.py` vs a `jobs/` subpackage vs `scripts/`)
+- [x] Move `RunContext`, `create_args`, `parse_args` and `validate_date` from `entrypoints.py` to `runtime.py`; update imports and `tests/unit/test_create_parser.py`
+- [x] Move `hello_world` from `scripts/hello_world_job.py` into `entrypoints.py`; delete the `scripts/` package
+- [x] Update `[project.scripts]` to point at `stockopt.entrypoints:hello_world`, and the hello job YAML's `entry_point` if the name changes
+- [x] Remove the `notebook_task` from the hello job (hard rule 10: jobs never call notebooks)
+- [x] Fix the hello job's `config_dir` default to `${workspace.file_path}/configs` (moved here from E3-S1, since this story already edits that file)
+- [x] Add a unit test that every `[project.scripts]` target in `pyproject.toml` imports and is callable, so a typo fails in CI rather than in a job run
+- [x] ADRs: add the rejected `spark_python_task` alternative to D8's Context; write D13 (entry-point layout: single `entrypoints.py` vs a `jobs/` subpackage vs `scripts/`)
 
 **AC**
 - `databricks bundle deploy -t dev && databricks bundle run hello-world-job -t dev` succeeds and prints the overridden `as_of_date`.
@@ -285,16 +285,16 @@ E2-S2 put the shared plumbing in `entrypoints.py` and the first task in `scripts
 **Goal:** business parameters are typed, validated, and versioned (§7).
 **Learning focus:** feature/config contracts (AI Engineering).
 
-### E3-S1 Reconcile existing YAML — TODO
+### E3-S1 Reconcile existing YAML — Done
 As a developer, I want my existing config files aligned to the contract so that there is one config shape.
 
-- [ ] Map your current `base.yml`, `environment.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml` (and `runtime.yml` if it exists) to the §7 shapes using the §7 reconciling rule: every old key is moved, deleted (name the rule or decision), or deliberately added to §7
-- [ ] Create the two new files, `data.yml` and `sentiment.yml` (model endpoint from the E1-S6 finding)
-- [ ] Split `environment.yml` and delete it: data window → `data.yml`; environment-specific values → bundle variables; `run_id` is a runtime value, not config (§7 runtime parameters; wired into `RunContext` in E4-S3)
-- [ ] Rename `balance` → `balanced` everywhere
-- [ ] Restructure `allocation.yml` to `risk_levels: {level: {risk_aversion, max_asset_weight, sector_caps}}` with caps that add up to more than 1 per level (D12); pick the values (O18)
-- [ ] Remove keys that conflict with decisions: `benchmark_capital_split` (O5), fractional shares and transaction cost (C1, C2), `minimum_assets_held` (D12 already guarantees one stock per sector), the single `portfolio.risk_level` (D6), `execution.environment`
-- [ ] `base.yml` universe as one record per ticker with `sector` and `exchange` (9 stocks, O1); `inception_date: 2024-12-31` (D11); `min_history_days` only in `data.yml`
+- [x] Map your current `base.yml`, `environment.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml` (and `runtime.yml` if it exists) to the §7 shapes using the §7 reconciling rule: every old key is moved, deleted (name the rule or decision), or deliberately added to §7
+- [x] Create the two new files, `data.yml` and `sentiment.yml` (model endpoint from the E1-S6 finding)
+- [x] Split `environment.yml` and delete it: data window → `data.yml`; environment-specific values → bundle variables; `run_id` is a runtime value, not config (§7 runtime parameters; wired into `RunContext` in E4-S3)
+- [x] Rename `balance` → `balanced` everywhere
+- [x] Restructure `allocation.yml` to `risk_levels: {level: {risk_aversion, max_asset_weight, sector_caps}}` with caps that add up to more than 1 per level (D12); pick the values (O18)
+- [x] Remove keys that conflict with decisions: `benchmark_capital_split` (O5), fractional shares and transaction cost (C1, C2), `minimum_assets_held` (D12 already guarantees one stock per sector), the single `portfolio.risk_level` (D6), `execution.environment`
+- [x] `base.yml` universe as one record per ticker with `sector` and `exchange` (9 stocks, O1); `inception_date: 2024-12-31` (D11); `min_history_days` only in `data.yml`
 
 **AC**
 - `configs/` contains exactly the six files from §6.
@@ -314,7 +314,7 @@ As a developer, I want config validated at task start so that bad config fails b
 
 **AC**
 - Every invalid fixture raises a clear `ValidationError` naming the file and field.
-- The real `config/` loads cleanly.
+- The real `configs/` loads cleanly.
 
 ### E3-S3 Calendar helpers — TODO
 As a developer, I want trading-day helpers so that weekends, holidays, and mixed exchanges are handled in one place (C5, C6).
@@ -700,6 +700,7 @@ As a modeler, I want each article scored consistently so that the scores can bec
 - [ ] `agents/schemas.py`: pydantic `ArticleSentiment` (score, label, relevance, confidence, rationale)
 - [ ] `agents/prompts/sentiment_v1.md`: the scoring rubric (what counts as positive or negative *for this ticker*, how to rate relevance)
 - [ ] `agents/sentiment.py`: an Agno `Agent` with the configured model, temperature 0, and the output schema, scoring plain Python article data (R9 resolved in E1-S6; `ai_query` only as contingency); batch scoring with retry; invalid outputs are logged and skipped
+    - the model to connect needs to use DatabricksOpenAI and set *use_ai_gateway* to true
 - [ ] Set `effective_session_date` with `calendars.effective_session_date()` (E3-S3)
 - [ ] `score_sentiment` entry point: score only articles not yet scored for the current `prompt_version`; MERGE into `silver.news_sentiment`
 - [ ] Unit tests with a mocked model/endpoint returning fixed outputs, including one invalid output

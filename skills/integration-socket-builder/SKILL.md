@@ -1,0 +1,11 @@
+# integration-socket-builder
+- Purpose: Define integration points between modules (data discovery, forecasting, dashboards, API endpoints).
+- When to use: System-level design, API surface planning.
+- Inputs: module interfaces, data contracts, error handling policies.
+- Outputs: interface specs, data contracts, observability hooks.
+- Core prompts:
+- "Draft interface contracts between data-discovery and forecasting modules."
+- "Define error handling and retry semantics for cross-module calls."
+- Examples:
+- "Forecasting -> dashboards: feed with metrics; logging via metrics API."
+- References: design-plan.md, build-plan.md.

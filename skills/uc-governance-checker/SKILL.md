@@ -1,0 +1,11 @@
+# uc-governance-checker
+- Purpose: Lightweight checks to validate Unity Catalog governance requirements during design reviews.
+- When to use: Design reviews, prior to implementation milestones.
+- Inputs: planned data access flows, catalog/schema names, masking/RLS policies.
+- Outputs: pass/fail status with rationale, remediation steps.
+- Core prompts:
+- "Check access control and RLS for [table/view]."
+- "Validate masking and credentialing requirements."
+- Examples:
+- "Ensure all dashboards read from serving schema only."
+- References: UC governance docs, ADRs.

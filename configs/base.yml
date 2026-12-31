@@ -1,33 +1,14 @@
-run:
-  run_id: null
-  run_date: null
-risk_level:
-  - conservative
-  - balance
-  - aggressive
-asset_universe:
-  sectors:
-    - Technology
-    - Financial
-    - Energy
-    - Healthcare
-tickers:
-  Technology: [RIVN, NVDA, BB]
-  Financial: [PRL.TO, JPM]
-  Energy: [NXE, WCP.TO]
-  Healthcare: [JNJ, PFE]
-benchmark_tickers:
-  sp500: SPY
-  canadian_banks: XFN.TO
-portfolio:
-  risk_level: balance
-  benchmark_enabled: true
-execution:
-  environment: dev
-  dry_run: false
-data:
-  start_date: null
-  end_date: null
-logging:
-  log_level: INFO
-
+universe:
+  - {ticker: "RIVN", sector: "Technology", exchange: "XNYS", asset_type: "stock"}
+  - {ticker: "NVDA", sector: "Technology", exchange: "XNYS", asset_type: "stock"}
+  - {ticker: "BB", sector: "Technology", exchange: "XNYS", asset_type: "stock"}
+  - {ticker: "PRL.TO", sector: "Financial", exchange: "XTSE", asset_type: "stock"}
+  - {ticker: "JPM", sector: "Financial", exchange: "XNYS", asset_type: "stock"}
+  - {ticker: "WCP.TO", sector: "Energy", exchange: "XTSE", asset_type: "stock"}
+  - {ticker: "ENB.TO", sector: "Energy", exchange: "XTSE", asset_type: "stock"}
+  - {ticker: "JNJ", sector: "HealthCare", exchange: "XNYS", asset_type: "stock"}
+  - {ticker: "PFE", sector: "HealthCare", exchange: "XNYS", asset_type: "stock"}
+benchmarks:
+  - {ticker: "SPY", exchange: "XNYS", asset_type: "benchmark", name: "SPY_500"}
+  - {ticker: "XFN.TO", exchange: "XTSE", asset_type: "benchmark", name: "XFN_ETF"}
+primary_calendar: "XNYS"

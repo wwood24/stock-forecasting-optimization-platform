@@ -204,7 +204,7 @@ fetch_overlap_days: 5               # re-fetch window to catch late corrections
 # forecasting.yml
 horizon_trading_days: 21            # ~1 month, matches rebalance cadence [ASSUMED]
 target: "log_adj_close"
-prophet: {yearly_seasonality: true, weekly_seasonality: false, daily_seasonality: false,
+prophet: {yearly_seasonality: true, weekly_seasonality: false, daily_seasonality: false, seasonality_mode: additive,
           changepoint_prior_scale: 0.05, interval_width: 0.8}
 baselines: ["naive", "drift"]
 rot: {mase_threshold: 1.0, consecutive_periods: 2, min_interval_coverage: 0.6}
@@ -218,7 +218,6 @@ covariance_lookback_days: 252
 # D12: sector_caps are upper limits (<=). Per risk level, sum over sectors of
 # min(cap, n_tickers_in_sector * max_asset_weight) must be > 1; the excess over 1 is
 # how much room forecasts have to change the sector mix. Values are placeholders (O18).
-
 # capital.yml
 initial_capital: 100000
 inception_date: "2024-12-31"        # day 0: first simulated rebalance; must be a rebalance day on primary_calendar (D11)
@@ -228,7 +227,7 @@ rebalance_rule: "last_trading_day_of_month"
 news_sources: ["yfinance", "duckduckgo"]
 max_articles_per_ticker: 20
 lookback_hours: 48
-model: {provider: "databricks", endpoint: "<foundation-model-endpoint>", temperature: 0.0}  # O10
+model: {provider: "databricks", endpoint: "system.ai.gpt-oss-120b", temperature: 0.0}  # O10
 prompt_version: "v1"
 min_relevance: 0.3                  # articles below this don't count toward features
 rolling_windows: [3, 7]
@@ -651,6 +650,45 @@ Write a short ADR in `docs/decisions/` for each.
 | O16 | Who creates tables and how schemas evolve | Created by `tables.py` on first write from its schema definitions, or by an explicit setup task | open — decide by E4-S2 |
 | O17 | Idempotency keys for `prices_daily_rejected` and `data_quality_metrics`, and what `full_refresh` means for Silver and feature tasks | — | open — decide by E5-S2 |
 | O18 | Sector cap values per risk level (D12) and the conservative Healthcare case (2 tickers) | Your numbers, satisfying the D12 feasibility rule | open — decide in E3-S1 |
+
+For *018* we will go with the following slack and max asset weight:
+
+- conservative 0.2 (slack), 0.20 (max asset weight)
+- balanced 0.5 (slack), .30 (max asset weight)
+- agggressive 0.8 (slack), 0.40 (max asset weight)
+
+This will lead to the following break down:
+
+
+| risk level | sector |assets | sector cap | n * max_asset_weight | effective_cap | limit |
+| -------- | --------- | -----| ----- | -------- | --------- | ------ |
+| conservative | Healthcare | 2 | 0.35 | 0.40 | 0.35 | sector cap |
+| conservative | Energy | 2 | 0.35|  0.40 | 0.35 | sector cap | 
+| conservative | Financial | 2 | 0.30 | 0.40 | 0.30 | sector cap |
+| conservative | Technology | 3 | 0.20 | 0.6 | 0.2 | sector cap | 
+| balanced |  Healthcare | 2 | 0.375 | 0.60 | 0.375 | sector cap |
+| balanced | Energy | 2 | 0.375 | 0.60 | 0.375 | sector cap | 
+| balanced | Fianacial | 2 | 0.375 | 0.60 | 0.375 | sector cap |
+| balanced | Technology | 3 | 0.375 | 0.90 | 0.375 | sector cap |
+| aggressive | Healthcare | 2 | 0.20 | 0.80 | 0.20 | sector cap |
+| aggressive | Energy | 2 | 0.30 | 0.80 | 0.30 | sector cap |
+| aggressive | Finacial | 2 | 0.55 | 0.80 | 0.55 | sector cap |
+| aggressive | Technology | 3 | 0.75 | 1.2 | 0.75 | sector cap | 
+
+| risk_level | sector | min_weights(s) | max_weight(s) |
+| ------ | -------- | -------------- | ---------- |
+| conservative | Healthcare | 0.15 | 0.35 |
+| conservative | Energy | 15 | 0.35 |
+| conservative | Financial | 0.10 | 0.30 |
+| conservative | Technlogy | 0 | 0.20 |
+| balanced | Healthcare | 0 | 0.375 |
+| balanced | Energy | 0 | 0.375 |
+| balanced | Financial | 0 | 0.375 |
+| balanced | Technlogy | 0| 0.375 |
+| aggressive | Healthcare | 0 | 0.20 |
+| aggressive | Energy | 0 | 0.30 |
+| aggressive | Financial | 0 | 0.55 |
+| aggressive | Technlogy | 0 | 0.75 | 
 
 ## 18. Risks
 

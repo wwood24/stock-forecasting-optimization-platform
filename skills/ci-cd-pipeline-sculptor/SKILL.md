@@ -1,0 +1,11 @@
+# ci-cd-pipeline-sculptor
+- Purpose: Outline and scaffold CI/CD for code, tests, data pipelines, and model deployment.
+- When to use: Delivery pipeline design, automation planning.
+- Inputs: build-plan tasks, bundle targets, env secrets.
+- Outputs: CI/CD stage definitions, triggers, artifact rules.
+- Core prompts:
+- "Draft a CI/CD pipeline with lint, tests, bundle validate, and deploy stages."
+- "Define secret management and artifact promotion rules."
+- Examples:
+- "Dev: run tests on push; Prod: run bundle deploy on merge."
+- References: /docs/build-plan.md, databricks.yml.

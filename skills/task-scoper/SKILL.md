@@ -1,0 +1,11 @@
+# task-scoper
+- Purpose: Breaks high-level design into concrete tasks, ownership, and estimates; generates kanban-ready plans.
+- When to use: Post-design kickoff, sprint planning.
+- Inputs: epics, stories, acceptance criteria from build/design plans.
+- Outputs: task lists, owners, estimates, linked to stories.
+- Core prompts:
+- "Decompose [epic] into tasks with owners and rough estimates."
+- "Map task to CI/CD bundle deployment steps."
+- Examples:
+- "E4-S2 → 5 tasks: data-band, transform, test, validate, doc."
+- References: build-plan.md, CI/CD plan chapters.
