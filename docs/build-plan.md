@@ -111,14 +111,14 @@ As the project owner, I want a checklist to review at the start of do a story/ep
 **AC**
 - A completed story_review_checlist file
 
-### E0-S4 Plan reconciliation — In Progress
+### E0-S4 Plan reconciliation — Done
 As the project owner, I want the design plan and build plan to agree with each other and with the code so that I stop building on contradictions.
 
 - [x] Review E3–E13 against the design plan; record decided fixes in both docs and undecided ones as open items O12–O18 (§17.2)
 - [x] ADRs for D11 (inception date) and D12 (sector caps)
-- [ ] ADR for O10 / R9 (LLM choice and the Agno agent finding from E1-S6), which E1-S6 asked for
+- [ x] ADR for O10 / R9 (LLM choice and the Agno agent finding from E1-S6), which E1-S6 asked for
 - [x] Update `CLAUDE.md` to match: `configs/` (not `config/`), 9 stocks, `v_data_quality` view, R9 resolved (Agno agent; `ai_query` only as contingency), archive location
-- [ ] Add a one-line "Open questions" note to each Jira story affected by O12–O18
+- [x] Add a one-line "Open questions" note to each Jira story affected by O12–O18
 
 **AC**
 - No contradiction between the design plan, the build plan, and `CLAUDE.md` for anything decided.
@@ -285,7 +285,7 @@ E2-S2 put the shared plumbing in `entrypoints.py` and the first task in `scripts
 **Goal:** business parameters are typed, validated, and versioned (§7).
 **Learning focus:** feature/config contracts (AI Engineering).
 
-### E3-S1 Reconcile existing YAML — InProgress
+### E3-S1 Reconcile existing YAML — Done
 As a developer, I want my existing config files aligned to the contract so that there is one config shape.
 
 - [x] Map your current `base.yml`, `environment.yml`, `forecasting.yml`, `allocation.yml`, `capital.yml` (and `runtime.yml` if it exists) to the §7 shapes using the §7 reconciling rule: every old key is moved, deleted (name the rule or decision), or deliberately added to §7
