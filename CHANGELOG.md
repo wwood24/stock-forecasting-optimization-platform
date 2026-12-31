@@ -79,7 +79,7 @@ sentiment_agent = Agent(
         description="You are a sentiment analysis agent.",
         instructions="""As a sentiment analysis agent, you will be given a news article and you will return a sentiment analysis of the article. The sentiment analysis should have the following fields: sentiment, score, and reason. The sentiment should be one of 'positive', 'negative', or 'neutral'. The score should be between 0 and 100. The reason should be a short explanation of why the sentiment is what it is. Based only on the news article.""",
         output_schema=SentimentAnalysis,
-    )
+)
 ```
 
 ## 2026-12-19 SFP-62-E2-S5 Entry-Point Refactor
