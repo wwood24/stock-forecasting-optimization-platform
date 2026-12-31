@@ -19,38 +19,49 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
-## SFP-17-E3-S1 Reconcile Configs
+## [Released]
+
+
+## 20216-12-30 SFP-17-E3-S1 Reconcile Configs
 
 Here we reconcile the config contracts in the configs folder to section 7 of the build-plan.md
 
-### Base.yml
 
-Clean up the *base.yml* config file removed all key values pairs and left with the following three main keys:
+| old file -> key | Action | Destination | Reason | Value changed |
+| ------- | -------- | ----------| --------- | ----- |
+| forecasting.yml - prophet_settings | renamed and changed | make the config more consise with full values of hyperparams for model | renamed to prophet with keys (yearly_seasonality, weekly_seasonality, daily_seasonaliity, seasonality_mode, interval_width, changepoint_prior_scale) |
+| forecasting.yml - seasonality_assumption | renamed and put as a key in prophet dict | forecasting.yml | to have it all within a single dictionary | reanemd to seasonality_mode (additive) |
+| forecasting.yml - minium_trading_days |  renamed and moved | data.yml | it a value that is not part of forecasting and thus belongs as part of the data contract | min_history_days (756) |
+| forecasting.yml - horizon_trading_days | added | forecasting.yml | need a contract value for the number of days in the feature to forecast as can't use prophet default to represent the number of trading days in a normal month | 21 |
+| forecasting.yml - target | added | forecasting.yml | need a attribute in the forecasting contract to indicate the feature we are predicting on | log_adj_close |
+| forecasting.yml - baselines | added | forecasting.yml | contract needs the types of baselines to measure model against | (naive, drift) |
+| forecasting.yml - rot | added | forecasting.yml | need metrics to measure if model has drifted | mase_threshold (1), consective_periods (2), min_interval_coverage (0.6) |
+| capital.yml - inception_date | updated value | capitial.yml| to ensure we get full year trading days to start | 2024-12-31 |
+| capital.yml - rebalancing | dropped | NA | not required | NA |
+|capital.yml - transaction | dropped | NA | not required | NA |
+|capital.yml - cash management | dropped | NA | not required | NA |
+|capital.yml - portfolio_ledger | dropped | NA | not required | NA |
+|capital.yml - benchmark_ledger | dropped | NA | not required | NA |
+|capital.yml - simulation | dropped | NA | not required | NA |
+| capital.yml - rebalance_rule | added | capital.yml | rule on when to rebalance | last_tradking_day_of_month |
+| environment.yml | full file dropped | NA | not required | NA |
+| base.yml - run_id | renamed | resource_*.yml | will be a cli parameter from the resource job configs | job_id |
+| base.yml - risk_level | moved renamed| allocation.yml | risk levels are part of the allocation contract | risk_levels
+| base.yml - asset_universe, tickers | renamed changed | base.yml | combined in to a single universe key with list of of dictionary items for each ticker | universe is the key that contains a list of dictionarys for each ticker info |
+|base.yml - benchmark_tickers | changed | base.yml | have benchmarks similar to universe | renamed ot benchmarks which is a list of dictionaries like universe |
+| base.yml - portfolio | dropped | NA | not required | NA |
+| base.yml - execution | dropped | NA | not required part of databricks.yml configs | NA |
+| base.yml - data | dropped | NA | not required | NA |
+| base.yml - logging | dropped | NA | not required | NA |
+| base.yml - primary_calendar | added | base.yml | define the primary calendar to use | XNYS |
+| allocation.yml - sector_caps | moved changed | allocatin.yml | move into risk_levels as a key for each risk leve | valued updated to ensure all levers are valid |
+| allocation.yml - minimum_history_days | moved | data.yml | min_history_days (756) |
+| allocation.yml - portfolio_contraints (max_weight_asset) | moved renamed| allocation.yml | as a key within each risk_levels | max_asset_weight |
+| allocation.yml - minimum_assets_held| dropped | NA | not required as its floor will be defined by the contract | defined by 1/max_asset_weight |
+| allocation.yml - benchmark_capital_split | dropped | NA | not required | NA |
+| allocation.yml - covariance_lookback_days | added | allocation.yml | need a contract key to know the number of days to look back | 252 |
+| sentiment.yml - new file | added | created contract for sentiment analysis | keys (news_sources, max_articles_per_ticker, lookback_hours, model, prompt_version, min_relevance, rolling_windows, min_sentiment_sessions, future_regressor_policy, decay_half_life_sessions, min_eval_periods) |
 
-- *universe*: which is a list of dictionaries for the 9 stocks that will make up our universe of stocks to pick for our portfolio.
-- *benchmark*: which is a list of dictionaries for the 2 ETFs that will be used as a benchmark to compare universe returns to a buy and hold strategy
-- *primary_calendar*: set to the New York stock exchange as majority of assets are traded on that exchange.
-
-### Data.yml
-
-This is a new config doc which has the following key,values:
-
-- history_start_date = 2015-01-01
-- min_history_days = 756: this is take from **forecasting.yml**
-- fetch_overlap_days = 5:  re-fetch window to catch late corrections
-
-### Forecasting.yml
-
-- moved *minimum_trading_days* to **data.yml** and renamed it too *min_history_days*
-- replaced *prophet_settings* dict with *prophet* added the **growth** key so model training will determine which is best linear or logistic growth
-- added baselines section which has *naive* and *drift*
-- added the *rot* dict which has *mase_threshold*, *consective_periods* and *min_interval_coverage*
-
-### Capital.yml
-
-- added *rebalance_rule* which will be the last trading day of the month
-- drop rebalancing section as *rebalance_days* moved to forecasting.yml and renamed as *horizon_trading_days*
-- moved the transaction, cash_management, portfolio_ledger, benchmark_ledger and simulation sections as not part of the contract for this project.
 
 ### Sentiment.yml
 
@@ -73,15 +84,6 @@ sentiment_agent = Agent(
         output_schema=SentimentAnalysis
     )
 ```
-
-### Allocation.yml
-
-- added the *covariance_lookback_days*
-- removed *sector_caps*, *portfolio_contraints* as not part of the contracts
-- replaced those removed with *risk_levels* which is a nested dictionary with keys *conservative*, *balanced* and *aggressive* ensured for each risk levle the sector_caps add up to greater than 1 as per requirements.
-
-
-## [Released]
 
 ## 2026-12-19 SFP-62-E2-S5 Entry-Point Refactor
 
