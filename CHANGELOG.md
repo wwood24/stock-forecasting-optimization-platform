@@ -75,10 +75,10 @@ client = DatabricksOpenAI(use_ai_gateway=True)
 creds = get_databricks_host_creds()
 
 sentiment_agent = Agent(
-        model=OpenAIResponses(id="system.ai.gpt-oss-120b", client=client),
-        description="You are a sentiment analysis agent.",
-        instructions="""As a sentiment analysis agent, you will be given a news article and you will return a sentiment analysis of the article. The sentiment analysis should have the following fields: sentiment, score, and reason. The sentiment should be one of 'positive', 'negative', or 'neutral'. The score should be between 0 and 100. The reason should be a short explanation of why the sentiment is what it is. Based only on the news article.""",
-        output_schema=SentimentAnalysis,
+    model=OpenAIResponses(id="system.ai.gpt-oss-120b", client=client),
+    description="You are a sentiment analysis agent.",
+    instructions="""As a sentiment analysis agent, you will be given a news article and you will return a sentiment analysis of the article. The sentiment analysis should have the following fields: sentiment, score, and reason. The sentiment should be one of 'positive', 'negative', or 'neutral'. The score should be between 0 and 100. The reason should be a short explanation of why the sentiment is what it is. Based only on the news article.""",
+    output_schema=SentimentAnalysis,
 )
 ```
 
