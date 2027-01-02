@@ -304,7 +304,7 @@ As a developer, I want my existing config files aligned to the contract so that 
 ### E3-S2 Typed loader with validation — InProgress
 As a developer, I want config validated at task start so that bad config fails before touching data.
 
-- [ ] Add `pydantic` and `pyyaml` to `pyproject.toml` dependencies
+- [x] Add `pydantic` and `pyyaml` to `pyproject.toml` dependencies
 - [ ] `config.py`: pydantic models per file, plus `load_config(config_dir) -> ProjectConfig`
 - [ ] Cross-file validators: sectors in `sector_caps` cover every universe sector; risk levels are exactly the three; weights in (0, 1]; benchmark tickers are not in the universe; exchanges ∈ {XNYS, XTSE}; caps feasible with slack per D12 (Σ over sectors of min(cap, n × `max_asset_weight`) > 1)
 - [ ] Add `config_hash()` (stable hash for the decision log). Open question: hash the raw file bytes or the validated model? They differ when only a comment or whitespace changes
