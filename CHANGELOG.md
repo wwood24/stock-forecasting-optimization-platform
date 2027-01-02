@@ -19,6 +19,10 @@ When a PR for a story merges to `main`:
 
 ## [Unreleased]
 
+## SFP-18-E3-S2 Typed Loader with Validation
+
+
+
 ## [Released]
 
 

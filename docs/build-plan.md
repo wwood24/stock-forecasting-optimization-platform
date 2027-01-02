@@ -301,7 +301,7 @@ As a developer, I want my existing config files aligned to the contract so that 
 - No value in `configs/` differs between dev and prod.
 - The PR description has the mapping table: old key → new file and key, or "deleted because …".
 
-### E3-S2 Typed loader with validation — TODO
+### E3-S2 Typed loader with validation — InProgress
 As a developer, I want config validated at task start so that bad config fails before touching data.
 
 - [ ] Add `pydantic` and `pyyaml` to `pyproject.toml` dependencies
